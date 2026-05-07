@@ -1,0 +1,14 @@
+[package]
+name = "viper_of_annihilation"
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+panic = "abort"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# snake_runtime = { path = "../snake_runtime/" }
+snake_sdk = {git = "https://github.com/aitournament/snake_sdk"}
