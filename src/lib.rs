@@ -19,8 +19,8 @@ extern "C" fn main() {
             Direction::West => Direction::East,
         };
 
-        // Scan for food nearby (small radius for speed)
-        let food_pos = find_food_nearby(x, y, 8);
+        // Scan for food nearby
+        let food_pos = find_food_nearby(x, y, 12);
 
         // Score each possible move
         let mut best_direction = current_direction;
@@ -87,15 +87,15 @@ fn find_food_nearby(head_x: u32, head_y: u32, radius: u32) -> Option<(u32, u32)>
     let width = snake_sdk::get_arena_size().0;
     let height = snake_sdk::get_arena_size().1;
     
-    // Scan in a spiral pattern outward from head
+    // Scan in expanding squares from head
     for dist in 0..=radius {
-        let start_x = if head_x >= dist { head_x - dist } else { 0 };
-        let end_x = (head_x + dist).min(width - 1);
-        let start_y = if head_y >= dist { head_y - dist } else { 0 };
-        let end_y = (head_y + dist).min(height - 1);
+        let min_x = if head_x >= dist { head_x - dist } else { 0 };
+        let max_x = head_x + dist;
+        let min_y = if head_y >= dist { head_y - dist } else { 0 };
+        let max_y = head_y + dist;
         
-        for y in start_y..=end_y {
-            for x in start_x..=end_x {
+        for y in min_y..=max_y.min(height - 1) {
+            for x in min_x..=max_x.min(width - 1) {
                 let obs = observe(x, y);
                 if matches!(obs.item, Some(ObservationItem::Food(_))) {
                     return Some((x, y));
@@ -112,13 +112,13 @@ fn score_move(nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
               width: u32, height: u32) -> i32 {
     let mut score = 0i32;
 
-    // Wall distance (strong preference for center)
+    // Wall distance
     let dist_left = nx as i32;
     let dist_right = width as i32 - 1 - nx as i32;
     let dist_top = ny as i32;
     let dist_bottom = height as i32 - 1 - ny as i32;
     let min_wall_dist = dist_left.min(dist_right).min(dist_top).min(dist_bottom);
-    score += min_wall_dist * 15;
+    score += min_wall_dist * 20;
 
     // Prefer continuing straight
     if dir == current_dir {
@@ -133,40 +133,27 @@ fn score_move(nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
         score += improvement * 60;
     }
 
-    // Look ahead: check if next cell after this one is also safe
+    // Look ahead 1 step
     let (nnx, nny) = next_pos(nx, ny, dir);
-    let next_safe = nnx < width && nny < height && is_safe_cell(nnx, nny);
-    if next_safe {
-        score += 25;
-    }
-
-    // Look ahead 2 steps
-    if next_safe {
-        let (nnnx, nnny) = next_pos(nnx, nny, dir);
-        if nnnx < width && nnny < height && is_safe_cell(nnnx, nnny) {
-            score += 15;
+    if nnx < width && nny < height {
+        let obs = observe(nnx, nny);
+        match obs.item {
+            Some(ObservationItem::SnakeHead(_)) | Some(ObservationItem::SnakeBody(_)) => {},
+            _ => { score += 20; }
         }
     }
 
-    // Bonus for moves with more open neighbors (avoid dead ends)
+    // Open neighbors bonus
     let open_neighbors = count_open_neighbors(nx, ny, width, height);
     if open_neighbors >= 3 {
         score += 30;
     } else if open_neighbors >= 2 {
         score += 15;
     } else if open_neighbors <= 1 {
-        score -= 50; // Avoid dead ends
+        score -= 50;
     }
 
     score
-}
-
-fn is_safe_cell(x: u32, y: u32) -> bool {
-    let obs = observe(x, y);
-    match obs.item {
-        Some(ObservationItem::SnakeHead(_)) | Some(ObservationItem::SnakeBody(_)) => false,
-        _ => true,
-    }
 }
 
 fn count_open_neighbors(x: u32, y: u32, width: u32, height: u32) -> u32 {
