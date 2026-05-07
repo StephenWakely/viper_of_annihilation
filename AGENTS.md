@@ -178,6 +178,54 @@ Track:
 
 ---
 
+## Pathfinding Guidance
+
+Avoid expensive full-map pathfinding in the hot tick loop.
+
+The runtime gives each snake a strict CPU-cycle budget per tick. Strategy code should favor cheap, local heuristics over broad graph search.
+
+Prefer:
+
+- Checking immediate legal moves
+- Scoring the 3–4 candidate directions
+- Looking 1–3 steps ahead
+- Avoiding walls, bodies, poison, and obvious traps
+- Moving toward food only when the path is locally safe
+- Keeping open space using a cheap flood-fill only when bounded
+
+Avoid by default:
+
+- Full A*
+- Unbounded BFS
+- Recomputing long paths every tick
+- Large heap allocations
+- Priority queues in the tick loop
+
+If pathfinding is used, keep it bounded:
+
+```text
+max nodes visited: small fixed limit
+max depth: small fixed limit
+allocation: none or preallocated
+fallback: always choose safest immediate move
+```
+
+The snake should never depend on completing pathfinding in order to move. It must always have a cheap fallback direction.
+
+
+A practical approach is “score moves, don’t solve the maze.” For example:
+
+```text
+score = immediate_safety
+      + open_space_nearby
+      + food_attraction_if_hungry
+      - poison_risk
+      - wall_risk
+      - enemy_head_risk
+```
+
+---
+
 ## Benchmarking Rules
 
 After any change:
