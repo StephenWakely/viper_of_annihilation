@@ -343,22 +343,22 @@ mod snake_movement_tests {
         // Score all directions
         let score_north = snake.score_move(
             0, u32::MAX, x, y, Direction::North, Direction::North,
-            &None, width, height, &body,
+            &None, &None, width, height, &body,
         );
         
         let score_south = snake.score_move(
             0, 1, x, y, Direction::South, Direction::North,
-            &None, width, height, &body,
+            &None, &None, width, height, &body,
         );
         
         let score_east = snake.score_move(
             1, 0, x, y, Direction::East, Direction::North,
-            &None, width, height, &body,
+            &None, &None, width, height, &body,
         );
         
         let score_west = snake.score_move(
             u32::MAX, 0, x, y, Direction::West, Direction::North,
-            &None, width, height, &body,
+            &None, &None, width, height, &body,
         );
         
         // Wrapped positions should have very negative scores due to wall proximity calculation
@@ -410,7 +410,7 @@ mod snake_movement_tests {
         let score = snake.score_move(
             10, u32::MAX,  // Out of bounds position
             10, 0, Direction::North, Direction::North,
-            &None, 20, 20, &body,
+            &None, &None, 20, 20, &body,
         );
         
         // Should have very negative score due to out-of-bounds penalty
@@ -431,12 +431,12 @@ mod snake_movement_tests {
         // Score moves from corner - should NOT panic
         let _score_south = snake.score_move(
             0, 1, 0, 0, Direction::South, Direction::North,
-            &None, 20, 20, &body,
+            &None, &None, 20, 20, &body,
         );
         
         let _score_east = snake.score_move(
             1, 0, 0, 0, Direction::East, Direction::North,
-            &None, 20, 20, &body,
+            &None, &None, 20, 20, &body,
         );
         
         // This should not panic
@@ -453,13 +453,13 @@ mod snake_movement_tests {
         // Move toward wall (north from y=5)
         let score_toward_wall = snake.score_move(
             10, 4, 10, 5, Direction::North, Direction::North,
-            &None, 20, 20, &body,
+            &None, &None, 20, 20, &body,
         );
         
         // Move away from wall (south from y=5)
         let score_away_from_wall = snake.score_move(
             10, 6, 10, 5, Direction::South, Direction::North,
-            &None, 20, 20, &body,
+            &None, &None, 20, 20, &body,
         );
         
         // Moving away from wall should have higher score
@@ -557,7 +557,7 @@ mod snake_movement_tests {
         // The snake should recognize these are bad moves (same position = score issues)
         let score_north = snake.score_move(
             nx_north, ny_north, 0, 0, Direction::North, Direction::North,
-            &None, 5, 5, &body,
+            &None, &None, 5, 5, &body,
         );
         
         // Score should be very low for moving to same position
@@ -585,7 +585,7 @@ mod snake_movement_tests {
         // These should get heavily penalized
         let score_south = snake.score_move(
             19, ny_south, 19, 19, Direction::South, Direction::South,
-            &None, 20, 20, &body,
+            &None, &None, 20, 20, &body,
         );
         
         assert!(score_south < -1000, "Overflow position should be heavily penalized: {}", score_south);
@@ -612,7 +612,7 @@ mod snake_movement_tests {
         
         let score_north = snake.score_move(
             5, 4, 5, 5, Direction::North, Direction::South,
-            &None, 10, 10, &body,
+            &None, &None, 10, 10, &body,
         );
         
         // North should have a reasonable score (not the minimum)
@@ -635,7 +635,7 @@ mod score_move_tests {
         // Score a move in the middle of the arena
         let score = snake.score_move(
             10, 10, 10, 9, Direction::South, Direction::South,
-            &food_pos, 20, 20, &body,
+            &food_pos, &None, 20, 20, &body,
         );
 
         // Should have positive score due to wall distance and open space
@@ -652,7 +652,7 @@ mod score_move_tests {
         // Score a move right at the wall
         let score = snake.score_move(
             0, 0, 0, 1, Direction::North, Direction::North,
-            &food_pos, 20, 20, &body,
+            &food_pos, &None, 20, 20, &body,
         );
 
         // Should have lower score due to wall proximity
@@ -668,12 +668,12 @@ mod score_move_tests {
 
         let score_straight = snake.score_move(
             10, 11, 10, 10, Direction::South, Direction::South,
-            &food_pos, 20, 20, &body,
+            &food_pos, &None, 20, 20, &body,
         );
 
         let score_turn = snake.score_move(
             11, 10, 10, 10, Direction::East, Direction::South,
-            &food_pos, 20, 20, &body,
+            &food_pos, &None, 20, 20, &body,
         );
 
         assert!(score_straight > score_turn);
@@ -688,12 +688,12 @@ mod score_move_tests {
 
         let score_closer = snake.score_move(
             12, 12, 10, 10, Direction::South, Direction::South,
-            &food_pos, 20, 20, &body,
+            &food_pos, &None, 20, 20, &body,
         );
 
         let score_further = snake.score_move(
             8, 8, 10, 10, Direction::North, Direction::South,
-            &food_pos, 20, 20, &body,
+            &food_pos, &None, 20, 20, &body,
         );
 
         assert!(score_closer > score_further);

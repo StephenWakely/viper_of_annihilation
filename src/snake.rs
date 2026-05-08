@@ -173,6 +173,9 @@ impl<S: Sdk> Snake<S> {
             let mut best_direction: Option<Direction> = None;
             let mut best_score = i32::MIN;
             let current_dir_for_scoring = current_direction.unwrap_or(Direction::North);
+            
+            // Track opponent head position for aggressive chasing
+            let mut opponent_head: Option<(u32, u32)> = None;
 
             for dir in [Direction::North, Direction::South, Direction::East, Direction::West] {
                 // CRITICAL: Skip dangerous direction if we detected wall collision risk
@@ -197,6 +200,7 @@ impl<S: Sdk> Snake<S> {
                 match obs.item {
                     Some(ObservationItem::SnakeHead(opponent)) => {
                         if opponent.snake_id != self.sdk.get_id() {
+                            opponent_head = Some((nx, ny));  // Track opponent head for chasing
                             continue;  // Opponent head - AVOID!
                         }
                     }
@@ -210,7 +214,7 @@ impl<S: Sdk> Snake<S> {
 
                 // Score this move
                 let score = self.score_move(
-                    nx, ny, x, y, dir, current_dir, &food_pos, width, height, &body
+                    nx, ny, x, y, dir, current_dir, &food_pos, &opponent_head, width, height, &body
                 );
 
                 // Track best valid move
@@ -384,6 +388,7 @@ impl<S: Sdk> Snake<S> {
         &self,
         nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
         current_dir: Direction, food_pos: &Option<(u32, u32)>,
+        _opponent_head: &Option<(u32, u32)>,
         width: u32, height: u32,
         body: &BodyCache,
     ) -> i32 {
@@ -421,6 +426,8 @@ impl<S: Sdk> Snake<S> {
                 score += 60;
             }
         }
+
+
 
         // Look ahead 1 step (use body cache to skip observe)
         let (nnx, nny) = Self::next_pos(nx, ny, dir);
