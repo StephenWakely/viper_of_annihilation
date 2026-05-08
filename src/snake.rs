@@ -200,7 +200,7 @@ impl<S: Sdk> Snake<S> {
                 match obs.item {
                     Some(ObservationItem::SnakeHead(opponent)) => {
                         if opponent.snake_id != self.sdk.get_id() {
-                            opponent_head = Some((nx, ny));  // Track opponent head for chasing
+                            opponent_head = Some((nx, ny));
                             continue;  // Opponent head - AVOID!
                         }
                     }
