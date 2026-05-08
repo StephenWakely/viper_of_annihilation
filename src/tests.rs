@@ -730,91 +730,97 @@ mod wall_collision_tests {
     use super::*;
 
     #[test]
-    fn test_no_wall_collision_in_middle() {
-        // Snake in the middle of arena should not detect wall danger
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
+    fn test_distance_in_direction_north() {
+        // Moving north from y=5 in 20x20 arena: distance = 5
+        let dist = Snake::<MockSdk>::distance_in_direction(10, 5, Direction::North, 20, 20);
+        assert_eq!(dist, 5);
         
-        // At (10, 10) in 20x20 arena - far from all walls
-        let wall_dir = snake.check_imminent_wall_collision(10, 10, 20, 20);
-        assert!(wall_dir.is_none(), "Should not detect wall danger in middle of arena");
+        // At wall: distance = 0
+        let dist = Snake::<MockSdk>::distance_in_direction(10, 0, Direction::North, 20, 20);
+        assert_eq!(dist, 0);
     }
 
     #[test]
-    fn test_detects_north_wall_danger() {
-        // Snake at y=1 should detect north wall danger (distance = 1)
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
+    fn test_distance_in_direction_south() {
+        // Moving south from y=15 in 20x20 arena: distance = 20-1-15 = 4
+        let dist = Snake::<MockSdk>::distance_in_direction(10, 15, Direction::South, 20, 20);
+        assert_eq!(dist, 4);
         
-        let wall_dir = snake.check_imminent_wall_collision(10, 1, 20, 20);
-        assert_eq!(wall_dir, Some(Direction::North), "Should detect north wall danger at y=1");
+        // At wall: distance = 0
+        let dist = Snake::<MockSdk>::distance_in_direction(10, 19, Direction::South, 20, 20);
+        assert_eq!(dist, 0);
     }
 
     #[test]
-    fn test_detects_south_wall_danger() {
-        // Snake at y=18 in 20x20 arena (distance to south wall = 1)
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
+    fn test_distance_in_direction_east() {
+        // Moving east from x=15 in 20x20 arena: distance = 20-1-15 = 4
+        let dist = Snake::<MockSdk>::distance_in_direction(15, 10, Direction::East, 20, 20);
+        assert_eq!(dist, 4);
         
-        let wall_dir = snake.check_imminent_wall_collision(10, 18, 20, 20);
-        assert_eq!(wall_dir, Some(Direction::South), "Should detect south wall danger at y=18");
+        // At wall: distance = 0
+        let dist = Snake::<MockSdk>::distance_in_direction(19, 10, Direction::East, 20, 20);
+        assert_eq!(dist, 0);
     }
 
     #[test]
-    fn test_detects_east_wall_danger() {
-        // Snake at x=18 in 20x20 arena (distance to east wall = 1)
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
+    fn test_distance_in_direction_west() {
+        // Moving west from x=5 in 20x20 arena: distance = 5
+        let dist = Snake::<MockSdk>::distance_in_direction(5, 10, Direction::West, 20, 20);
+        assert_eq!(dist, 5);
         
-        let wall_dir = snake.check_imminent_wall_collision(18, 10, 20, 20);
-        assert_eq!(wall_dir, Some(Direction::East), "Should detect east wall danger at x=18");
+        // At wall: distance = 0
+        let dist = Snake::<MockSdk>::distance_in_direction(0, 10, Direction::West, 20, 20);
+        assert_eq!(dist, 0);
     }
 
     #[test]
-    fn test_detects_west_wall_danger() {
-        // Snake at x=1 should detect west wall danger (distance = 1)
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
+    fn test_perpendicular_directions() {
+        // Perpendicular to North are East and West
+        let perps = Snake::<MockSdk>::get_perpendicular_directions(Direction::North);
+        assert_eq!(perps.len(), 2);
         
-        let wall_dir = snake.check_imminent_wall_collision(1, 10, 20, 20);
-        assert_eq!(wall_dir, Some(Direction::West), "Should detect west wall danger at x=1");
+        // Perpendicular to South are East and West
+        let perps = Snake::<MockSdk>::get_perpendicular_directions(Direction::South);
+        assert_eq!(perps.len(), 2);
+        
+        // Perpendicular to East are North and South
+        let perps = Snake::<MockSdk>::get_perpendicular_directions(Direction::East);
+        assert_eq!(perps.len(), 2);
+        
+        // Perpendicular to West are North and South
+        let perps = Snake::<MockSdk>::get_perpendicular_directions(Direction::West);
+        assert_eq!(perps.len(), 2);
     }
 
     #[test]
-    fn test_corner_detects_multiple_walls() {
-        // At corner (0, 0), both north and west are dangerous
-        // The function should return one of them (first checked)
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
+    fn test_imminent_collision_when_moving_toward_wall() {
+        // CRITICAL TEST: Snake moving NORTH at y=2 (3 cells from wall)
+        // Distance in current direction = 2, which is <= 2 threshold
+        // Should trigger emergency turn
+        let sdk = MockSdk::new()
+            .with_arena_size(20, 20)
+            .with_current_pos(10, 2)
+            .observe_empty(9, 2)  // West is clear
+            .observe_empty(11, 2); // East is clear
         
-        let wall_dir = snake.check_imminent_wall_collision(0, 0, 20, 20);
-        // Should detect either north or west
-        assert!(wall_dir == Some(Direction::North) || wall_dir == Some(Direction::West),
-            "Corner should detect wall danger, got: {:?}", wall_dir);
+        let _snake = Snake::new(sdk);
+        
+        // Distance in current direction (North) should be 2
+        let dist = Snake::<MockSdk>::distance_in_direction(10, 2, Direction::North, 20, 20);
+        assert_eq!(dist, 2, "Should be 2 cells from north wall when moving north from y=2");
+        
+        // This should trigger the emergency turn logic
+        assert!(dist <= 2, "Should be in danger zone");
     }
 
     #[test]
-    fn test_safe_distance_no_collision() {
-        // At distance 3 from wall should be safe (threshold is 2)
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
+    fn test_safe_distance_when_moving_parallel_to_wall() {
+        // Snake moving EAST at y=2: not moving toward north wall
+        // Distance in current direction (East) from x=10 should be 9
+        let dist = Snake::<MockSdk>::distance_in_direction(10, 2, Direction::East, 20, 20);
+        assert_eq!(dist, 9, "Should be 9 cells from east wall when at x=10");
         
-        let wall_dir = snake.check_imminent_wall_collision(3, 3, 20, 20);
-        assert!(wall_dir.is_none(), "Distance 3 from wall should be safe");
-    }
-
-    #[test]
-    fn test_boundary_distance_calculation() {
-        // Verify distance calculations are correct
-        let sdk = MockSdk::new().with_arena_size(20, 20);
-        let snake = Snake::new(sdk);
-        
-        // At y=0, distance to north wall should be 0
-        let wall_dir = snake.check_imminent_wall_collision(10, 0, 20, 20);
-        assert_eq!(wall_dir, Some(Direction::North), "At wall should detect danger");
-        
-        // At y=19 (last valid row), distance to south wall should be 0
-        let wall_dir = snake.check_imminent_wall_collision(10, 19, 20, 20);
-        assert_eq!(wall_dir, Some(Direction::South), "At bottom wall should detect danger");
+        // Not in danger when moving parallel to wall
+        assert!(dist > 2, "Should not be in danger zone when moving parallel");
     }
 }

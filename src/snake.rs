@@ -104,24 +104,42 @@ impl<S: Sdk> Snake<S> {
             };
 
             // CRITICAL: IMMEDIATE WALL COLLISION CHECK - BEFORE ANY PATHFINDING
-            // If we're within 2 cells of a wall, we MUST move away from it
-            // This check happens FIRST to prevent arena collisions
-            let wall_direction = self.check_imminent_wall_collision(x, y, width, height);
+            // Check if we're moving toward a wall that's too close
+            // This is the ACTUAL collision scenario - we're heading into a wall!
+            let (_nx_current, _ny_current) = Self::next_pos(x, y, current_direction);
+            let dist_in_current_dir = Self::distance_in_direction(x, y, current_direction, width, height);
             
-            if let Some(dir_toward_wall) = wall_direction {
-                // We're about to hit a wall! Move in the opposite direction immediately
-                let wall_opposite = match dir_toward_wall {
-                    Direction::North => Direction::South,
-                    Direction::South => Direction::North,
-                    Direction::East => Direction::West,
-                    Direction::West => Direction::East,
-                };
+            // CRITICAL: If we're within 2 cells in our CURRENT direction, we MUST turn!
+            if dist_in_current_dir <= 2 {
+                // We're heading straight into a wall! Find ANY safe direction that's not toward the wall
+                let mut found_safe_turn = false;
                 
-                // Check if moving away from wall is safe
-                let (safe_x, safe_y) = Self::next_pos(x, y, wall_opposite);
-                if Self::is_valid_position(safe_x, safe_y, width, height) && !body.contains(safe_x, safe_y) {
-                    // Safe to move away from wall - do it immediately!
-                    current_direction = wall_opposite;
+                // Try perpendicular directions first (less drastic than reversing)
+                let perpendicular_dirs = Self::get_perpendicular_directions(current_direction);
+                
+                for perp_dir in perpendicular_dirs {
+                    let (px, py) = Self::next_pos(x, y, perp_dir);
+                    if Self::is_valid_position(px, py, width, height) 
+                        && !body.contains(px, py)
+                        && !self.is_blocked_by_opponent(px, py) {
+                        current_direction = perp_dir;
+                        found_safe_turn = true;
+                        break;
+                    }
+                }
+                
+                // If perpendicular doesn't work, try opposite direction
+                if !found_safe_turn {
+                    let (ox, oy) = Self::next_pos(x, y, opposite);
+                    if Self::is_valid_position(ox, oy, width, height)
+                        && !body.contains(ox, oy)
+                        && !self.is_blocked_by_opponent(ox, oy) {
+                        current_direction = opposite;
+                        found_safe_turn = true;
+                    }
+                }
+                
+                if found_safe_turn {
                     self.sdk.set_direction(current_direction);
                     let new_head = Self::next_pos(x, y, current_direction);
                     self.sdk.move_snake();
@@ -130,6 +148,7 @@ impl<S: Sdk> Snake<S> {
                     self.sdk.sleep_remaining_tick();
                     continue; // Skip all other processing
                 }
+                // If no safe turn found, fall through to normal processing
             }
 
             // Only do expensive food scanning if we're NOT in immediate danger
@@ -219,47 +238,36 @@ impl<S: Sdk> Snake<S> {
         x < width && y < height
     }
 
-    /// Check if we're about to hit a wall within the next 2 moves.
-    /// Returns the direction toward the nearest wall if we're in danger.
-    /// This is a FAST check - just arithmetic, no SDK calls.
-    #[cfg(test)]
-    pub(crate) fn check_imminent_wall_collision(&self, x: u32, y: u32, width: u32, height: u32) -> Option<Direction> {
-        check_wall_collision_inner(x, y, width, height)
+    /// Calculate distance to wall in a given direction
+    pub(crate) fn distance_in_direction(x: u32, y: u32, dir: Direction, width: u32, height: u32) -> u32 {
+        match dir {
+            Direction::North => y,                    // Distance to y=0
+            Direction::South => height - 1 - y,       // Distance to y=height-1
+            Direction::East => width - 1 - x,         // Distance to x=width-1
+            Direction::West => x,                     // Distance to x=0
+        }
     }
 
-    #[cfg(not(test))]
-    fn check_imminent_wall_collision(&self, x: u32, y: u32, width: u32, height: u32) -> Option<Direction> {
-        check_wall_collision_inner(x, y, width, height)
+    /// Get perpendicular directions (90 degree turns)
+    pub(crate) fn get_perpendicular_directions(dir: Direction) -> [Direction; 2] {
+        match dir {
+            Direction::North => [Direction::East, Direction::West],
+            Direction::South => [Direction::East, Direction::West],
+            Direction::East => [Direction::North, Direction::South],
+            Direction::West => [Direction::North, Direction::South],
+        }
     }
 
-}
+    /// Check if a position is blocked by opponent (requires SDK call)
+    fn is_blocked_by_opponent(&self, x: u32, y: u32) -> bool {
+        let obs = self.sdk.observe(x, y);
+        match obs.item {
+            Some(ObservationItem::SnakeHead(info)) => info.snake_id != self.sdk.get_id(),
+            Some(ObservationItem::SnakeBody(info)) => info.snake_id != self.sdk.get_id(),
+            _ => false,
+        }
+    }
 
-// Helper function for wall collision detection (extracted for testability)
-fn check_wall_collision_inner(x: u32, y: u32, width: u32, height: u32) -> Option<Direction> {
-    // Distance to each wall
-    let dist_north = y;           // Distance to top wall (y=0)
-    let dist_south = height - 1 - y; // Distance to bottom wall
-    let dist_east = width - 1 - x;   // Distance to right wall
-    let dist_west = x;              // Distance to left wall (x=0)
-    
-    // CRITICAL: If we're within 2 cells of any wall, we're in danger
-    // We need to move away from it IMMEDIATELY
-    const DANGER_DISTANCE: u32 = 2;
-    
-    if dist_north <= DANGER_DISTANCE {
-        return Some(Direction::North);
-    }
-    if dist_south <= DANGER_DISTANCE {
-        return Some(Direction::South);
-    }
-    if dist_east <= DANGER_DISTANCE {
-        return Some(Direction::East);
-    }
-    if dist_west <= DANGER_DISTANCE {
-        return Some(Direction::West);
-    }
-    
-    None
 }
 
 impl<S: Sdk> Snake<S> {
