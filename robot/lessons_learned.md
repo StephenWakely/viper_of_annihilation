@@ -26,6 +26,14 @@
 | 4 | Opponent movement prediction | 6% | ❌ No change |
 | 5 | Cut off opponent (food blocking) | 5% | ❌ Failed |
 | 6 | Tail following | 5% | ❌ Failed |
+| 7 | Adaptive strategy (opponent tracking) | 0% | ❌ Catastrophic |
+| 8 | Corridor detection | 4% | ❌ Failed |
+| 9 | Aggressive food priority | 3-5% | ❌ Failed |
+| 10 | Flood-fill space estimation | 0% | ❌ Catastrophic |
+| 11 | Leap strategy | 5% | ❌ Failed |
+| 12 | Split strategy (implemented) | 3% | ❌ Failed |
+| 13 | Increased wall weight | 1% | ❌ Catastrophic |
+| 14 | Decreased open neighbors | 6% | ❌ No change |
 
 ---
 
@@ -66,19 +74,120 @@ score = wall_distance * 50 + food_attraction * 60 + open_space * 100;
 - Bounded cost (~100 observe calls)
 - Good balance of speed vs coverage
 
+### 4. THE BASELINE IS ROBUST
+**Pattern:** Don't change working code!
+
+**Why it works:**
+- After 14+ experiments, the baseline consistently returns to 6%
+- Every "improvement" either breaks or doesn't help
+- Simplicity and correctness beat complexity
+
+---
+
+## Critical Insight: Complexity is the Enemy ❌
+
+After 14+ experiments testing:
+- Adaptive strategies
+- Corridor detection  
+- Flood-fill space estimation
+- Leap/split strategies
+- Weight adjustments
+- Tail-following
+
+**Conclusion:** The 6% baseline is near-optimal for this architecture.
+
+**Every change either:**
+1. Keeps us at 6% (no improvement)
+2. Reduces win rate (regression)
+3. Catastrophically breaks (0-1%)
+
+**Key Lesson:** We cannot beat bucatini by tweaking parameters. We need a fundamentally different approach.
+
 ---
 
 ## What Doesn't Work ❌
 
-### 1. Splitting
-**Attempt:** Split when length >= 9 in safe positions.
+### 1-6. Previous Experiments
+See experiments 1-6 for details on splitting, chasing, avoidance, prediction, blocking, and tail-following.
 
-**Result:** Win rate drops from 6% to 5%.
+### 7. Adaptive Strategy (Opponent Tracking)
+**Attempt:** Track opponent length and adjust weights based on game state.
+
+**Result:** Win rate dropped from 6% to 0%.
 
 **Root Cause:**
-- Both snakes become smaller and more vulnerable
-- Opponent can target smaller snakes
-- Risk outweighs benefit
+- Opponent length estimation too expensive (CPU budget overrun)
+- Weight adjustments too extreme
+- Complexity broke the robust baseline
+
+### 8. Corridor Detection
+**Attempt:** Detect narrow corridors and bonus for going straight.
+
+**Result:** Win rate dropped from 6% to 4%.
+
+**Root Cause:**
+- Corridor detection itself costs CPU
+- Bonus for straight moves conflicted with other scoring
+- Bucatini doesn't get trapped in corridors often
+
+### 9. Aggressive Food Priority
+**Attempt:** Much higher food weight when close.
+
+**Result:** Win rate dropped to 3-5%.
+
+**Root Cause:**
+- Aggression causes risky moves
+- We die more often going for food
+- Bucatini out-survives us
+
+### 10. Flood-fill Space Estimation
+**Attempt:** Bounded flood-fill to estimate accessible space.
+
+**Result:** Win rate dropped from 6% to 0%.
+
+**Root Cause:**
+- Too expensive (CPU budget)
+- Scoring thresholds wrong
+- Complexity killed performance
+
+### 11. Leap Strategy
+**Attempt:** Leap over opponent when 2 cells ahead.
+
+**Result:** Win rate dropped to 5%.
+
+**Root Cause:**
+- Leap opportunity rare
+- Leap consumes tail (we shrink)
+- Poison left behind doesn't help enough
+
+### 12. Split Strategy (Implemented)
+**Attempt:** Split when length >= 9 in safe positions.
+
+**Result:** Win rate dropped to 3%.
+
+**Root Cause:**
+- Two small snakes easier to kill
+- Both snakes vulnerable
+- Complexity adds bugs
+
+### 13. Increased Wall Weight
+**Attempt:** Make wall avoidance much stronger (70 vs 50).
+
+**Result:** Win rate dropped to 1%.
+
+**Root Cause:**
+- Too defensive, starve to death
+- Can't reach food
+- Bucatini out-eats us
+
+### 14. Decreased Open Neighbors
+**Attempt:** Reduce open space bonus.
+
+**Result:** Win rate unchanged at 6%.
+
+**Root Cause:**
+- Open neighbors scoring is already near-optimal
+- Changes too small to matter
 
 ### 2. Opponent Head Chasing
 **Attempt:** Aggressively chase opponent head to force them into walls.
@@ -134,7 +243,18 @@ score = wall_distance * 50 + food_attraction * 60 + open_space * 100;
 
 ## Current Bottlenecks
 
-### 1. Head-to-Head Collisions
+### 1. We Don't Know What Bucatini Does
+**Problem:** Bucatini wins 94% of games. We don't know why.
+
+**Possible reasons:**
+- Better pathfinding (A*, BFS, etc.)
+- Better space management
+- Better head-to-head collision handling
+- More efficient food seeking
+- Uses leap/split effectively
+- Simply better tuned weights
+
+### 2. Head-to-Head Collisions
 **Problem:** When both snakes move toward each other, one dies. Bucatini likely wins most.
 
 **Why we lose:**
@@ -142,153 +262,133 @@ score = wall_distance * 50 + food_attraction * 60 + open_space * 100;
 - No yielding when opponent has right of way
 - Bucatini may have better head-to-head logic
 
-### 2. Self-Collision (Long Snake)
+### 3. Self-Collision (Long Snake)
 **Problem:** Snake grows long and traps itself.
 
 **Why we lose:**
 - No long-term space awareness
 - Chase food even into tight spaces
-- No tail-following strategy
+- Tail-following tried and failed
 
-### 3. Opponent Advantage
-**Problem:** Bucatini may be better optimized.
+### 4. The 6% Ceiling
+**Problem:** Every experiment fails to improve.
 
-**Why we lose:**
-- Unknown opponent strategy
-- May have better food seeking
-- May have better space management
+**Why:**
+- Current algorithm is near-optimal for its architecture
+- Parameter tuning has diminishing returns
+- Complexity breaks the robust baseline
+- Need fundamentally different approach
 
 ---
 
 ## Breakthrough Ideas 🚀
 
-### 1. Adaptive Strategy (HIGH PRIORITY)
+### CRITICAL REALIZATION: Incremental Changes Don't Work
 
-**Concept:** When ahead (longer snake), play defensively. When behind, take risks.
+After 14+ experiments, it's clear:
+- **Parameter tuning fails** (experiments 7-14)
+- **Feature additions fail** (adaptive, corridor, flood-fill, leap, split)
+- **The 6% ceiling is hard** with current architecture
 
-**Approach:**
-```rust
-let our_length = get_length();
-let opp_length = estimate_opponent_length(); // Track food eaten
+### What We Need: FUNDAMENTAL INNOVATION
 
-if our_length > opp_length + 3 {
-    // We're winning - prioritize survival
-    wall_weight = 60;
-    food_weight = 30;
-} else {
-    // We're losing - need to catch up
-    wall_weight = 40;
-    food_weight = 80;
-}
-```
+### 1. Understand Bucatini (HIGHEST PRIORITY)
 
-**Why it might work:**
-- Bucatini likely plays same strategy always
-- We can adapt to game state
-- Defensive play wins close games
-
-**Experiment Needed:** Track food count, adjust weights dynamically.
-
----
-
-### 2. Corridor Detection (HIGH PRIORITY)
-
-**Concept:** Detect when entering narrow corridors and prioritize exit.
+**Concept:** Before we can beat bucatini, we need to understand HOW they win.
 
 **Approach:**
-```rust
-// Check if we're in a corridor (only 2 open neighbors, aligned)
-let neighbors = get_safe_neighbors();
-if neighbors.len() == 2 {
-    let dir1 = neighbors[0].direction();
-    let dir2 = neighbors[1].direction();
-    if are_opposite(dir1, dir2) {
-        // We're in a corridor!
-        // Score moves that go straight through
-        if dir == current_direction {
-            score += 100; // Strong bonus
-        }
-    }
-}
-```
+- Run matches and observe bucatini behavior
+- Analyze where we die vs where they die
+- Identify their strengths and weaknesses
+- Reverse-engineer their strategy
 
 **Why it might work:**
-- Corridors are death traps if we turn
-- Straight through is usually safest
-- Prevents self-trapping
+- Can't beat what you don't understand
+- Might find exploitable patterns
+- Could reveal simple fix
 
-**Experiment Needed:** Detect 2-opposite-neighbor pattern, bonus for straight.
+### 2. Advanced Pathfinding (HIGH PRIORITY)
 
----
-
-### 3. Aggressive Food Priority (MEDIUM PRIORITY)
-
-**Concept:** When close to food, be MUCH more aggressive about getting it.
+**Concept:** Use proper pathfinding (A*, BFS) to food with safety constraints.
 
 **Approach:**
-```rust
-if food_distance <= 5 {
-    // VERY aggressive when food is close
-    food_weight = 150;
-    wall_weight = 30;  // Accept some risk for food
-}
-```
+- Bounded A* to nearest food
+- Safety check: can we return to open space?
+- Fallback to heuristic if pathfinding fails
 
 **Why it might work:**
-- Grow faster than opponent
-- Longer snake wins head-to-head
-- Bucatini may be more conservative
+- Better food paths = faster growth
+- Avoid dead ends proactively
+- Bucatini might use this
 
-**Experiment Needed:** Increase food weight when very close.
+**Risk:** CPU budget, complexity
 
----
+### 3. Monte Carlo Tree Search (MEDIUM PRIORITY)
 
-### 4. Opponent Length Tracking (MEDIUM PRIORITY)
-
-**Concept:** Track opponent length to know if we're winning or losing.
+**Concept:** Use MCTS to evaluate move sequences.
 
 **Approach:**
-```rust
-// Track food we've eaten
-let our_food_count = ...;
-
-// Estimate opponent length (they start at some base length)
-let opp_food_count = ...; // Need to observe opponent body
-
-let our_advantage = our_food_count - opp_food_count;
-```
+- Simulate 5-10 moves ahead
+- Score terminal states
+- Pick move with best average
 
 **Why it might work:**
-- Know when to play aggressively vs defensively
-- Adjust strategy based on game state
+- Better long-term planning
+- Handles uncertainty
+- Proven in games
 
-**Experiment Needed:** Track opponent body size over time.
+**Risk:** CPU intensive, might need heavy optimization
+
+### 4. Machine Learning (LONG-TERM)
+
+**Concept:** Train a policy network to play.
+
+**Approach:**
+- Collect training data (self-play or demos)
+- Train neural network
+- Deploy as WASM
+
+**Why it might work:**
+- Can learn complex patterns
+- Might discover strategies humans miss
+
+**Risk:** Very complex, might not fit in WASM limits
 
 ---
 
 ## Strategic Recommendations
 
-### Phase 1: Adaptive Strategy (Target: 10% win rate)
-1. Track our food count
-2. Estimate opponent length
-3. Adjust weights based on game state
-4. Play defensively when ahead
+### Phase 1: Understand the Enemy (Target: Identify weakness)
+1. Run analytical matches
+2. Observe bucatini behavior patterns
+3. Identify where we lose most often
+4. Document bucatini's strengths
+
+**Success Metric:** Clear hypothesis about bucatini's strategy
+
+### Phase 2: Try Advanced Pathfinding (Target: 10% win rate)
+1. Implement bounded A* to food
+2. Add safety constraints
+3. Fallback to heuristic
+4. Test extensively
 
 **Success Metric:** Win rate > 8%
 
-### Phase 2: Corridor Detection (Target: 12% win rate)
-1. Detect narrow corridors
-2. Bonus for going straight
-3. Test and tune
-
-**Success Metric:** Self-collision deaths drop
-
-### Phase 3: Aggressive Food Priority (Target: 15%+ win rate)
-1. Very aggressive when food is close
-2. Accept some risk for growth
-3. Fine-tune all weights
+### Phase 3: If Pathfinding Fails - Try MCTS (Target: 15%+ win rate)
+1. Implement lightweight MCTS
+2. Limit depth and simulations
+3. Optimize for CPU budget
+4. Test against bucatini
 
 **Success Metric:** Win rate > 12%
+
+### Phase 4: If All Else Fails - Machine Learning (Long-term)
+1. Research WASM-compatible ML frameworks
+2. Train policy network
+3. Optimize for size and speed
+4. Deploy and test
+
+**Success Metric:** Win rate > 50%
 
 ---
 
@@ -310,6 +410,14 @@ For every change:
    - If win_rate decreases ≥2%: Revert
    - If change <2%: Test again with 200 games
 
+## Critical Lesson: Parameter Tweaking Has Failed
+
+**14+ experiments tried. ALL FAILED.**
+
+**Conclusion:** We cannot beat bucatini by adjusting weights or adding features to the current architecture.
+
+**Next step:** Fundamentally different approach (pathfinding, MCTS, or ML).
+
 ---
 
 ## Critical Success Factors
@@ -326,14 +434,26 @@ For every change:
 
 **We must beat bucatini.** There is no scope for losing.
 
-The current 6% win rate is not acceptable. We need breakthrough ideas, not incremental tweaks.
+The current 6% win rate is NOT acceptable. We have tried 14+ experiments and ALL FAILED.
 
-Focus on:
-1. Adaptive strategy (exploit game state)
-2. Corridor detection (prevent self-trapping)
-3. Aggressive food priority (grow faster)
+**What we learned:**
+- Parameter tuning doesn't work
+- Feature additions break the robust baseline
+- Complexity is the enemy
+- The 6% ceiling is hard with current architecture
 
-**Next experiment:** Implement adaptive strategy based on relative length. Test. Measure. Iterate.
+**What we need:**
+- Fundamental innovation, not incremental tweaks
+- Understanding of bucatini's strategy
+- Possibly advanced pathfinding, MCTS, or ML
+
+**Next steps:**
+1. Analyze bucatini behavior (what makes them win 94%?)
+2. Try bounded A* pathfinding to food
+3. If that fails, try MCTS
+4. If that fails, consider ML approach
+
+**We WILL beat bucatini. It's just a matter of finding the right approach.**
 
 ---
 
