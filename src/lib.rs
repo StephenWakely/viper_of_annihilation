@@ -192,7 +192,7 @@ fn score_move(nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
     let dist_top = ny as i32;
     let dist_bottom = height as i32 - 1 - ny as i32;
     let min_wall_dist = dist_left.min(dist_right).min(dist_top).min(dist_bottom);
-    score += min_wall_dist * 20;
+    score += min_wall_dist * 30;
 
     // Opponent head prediction - avoid predicted positions
     if let Some((px, py)) = opp_predicted {
@@ -208,7 +208,7 @@ fn score_move(nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
 
     // Prefer continuing straight
     if dir == current_dir {
-        score += 40;
+        score += 25;
     }
 
     // Food attraction
@@ -229,14 +229,14 @@ fn score_move(nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
         }
     }
 
-    // Open neighbors bonus
+    // Open neighbors bonus (increased)
     let open_neighbors = count_open_neighbors(nx, ny, width, height);
     if open_neighbors >= 3 {
-        score += 30;
+        score += 50;
     } else if open_neighbors >= 2 {
-        score += 15;
+        score += 25;
     } else if open_neighbors <= 1 {
-        score -= 50;
+        score -= 80;
     }
 
     score
