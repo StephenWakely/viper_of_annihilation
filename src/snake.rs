@@ -422,6 +422,15 @@ impl<S: Sdk> Snake<S> {
             }
         }
 
+        // EXPERIMENT: Opponent head chasing - force them into walls
+        if let Some((ohx, ohy)) = opponent_head {
+            let opp_dist = Self::manhattan_distance(nx, ny, *ohx, *ohy);
+            if opp_dist <= 10 {
+                // Strong attraction to opponent when close - chase them!
+                score -= opp_dist as i32 * 100;
+            }
+        }
+
         // Look ahead 1 step (use body cache to skip observe)
         let (nnx, nny) = Self::next_pos(nx, ny, dir);
         if Self::is_valid_position(nnx, nny, width, height) {
