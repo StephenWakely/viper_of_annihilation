@@ -282,6 +282,25 @@ impl<S: Sdk> Snake<S> {
             let new_length = self.sdk.get_length();
             body.advance(new_head, new_length);
 
+            // AGGRESSIVE SPLIT: Split when length >= 9 and we're very safe
+            // Only split when we have lots of open space to avoid hurting ourselves
+            if new_length >= 9 {
+                let open_space = self.count_open_neighbors(x, y, width, height, &body);
+                if open_space >= 4 {
+                    // Check if we have space to split
+                    let perpendicular_dirs = Self::get_perpendicular_directions(final_direction);
+                    for dir in perpendicular_dirs {
+                        let (sx, sy) = Self::next_pos(x, y, dir);
+                        if Self::is_valid_position(sx, sy, width, height)
+                            && !body.contains(sx, sy)
+                            && !self.is_blocked_by_opponent(sx, sy) {
+                            self.sdk.split();
+                            break;
+                        }
+                    }
+                }
+            }
+
             self.sdk.sleep_remaining_tick();
         }
     }
