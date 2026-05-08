@@ -216,7 +216,7 @@ fn score_move(nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
         let current_dist = manhattan_distance(x, y, *fx, *fy);
         let next_dist = manhattan_distance(nx, ny, *fx, *fy);
         let improvement = current_dist as i32 - next_dist as i32;
-        score += improvement * 60;
+        score += improvement * 40;
     }
 
     // Look ahead 1 step
