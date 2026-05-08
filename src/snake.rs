@@ -11,6 +11,8 @@ pub struct BodyCache {
     pub ready: bool,
 }
 
+
+
 impl BodyCache {
     pub fn new() -> Self {
         Self {
@@ -88,15 +90,22 @@ impl<S: Sdk> Snake<S> {
 
     pub fn run(&mut self) {
         let (width, height) = self.sdk.get_arena_size();
-        let mut current_direction = Direction::North;
+        let mut current_direction: Option<Direction> = None;
         let mut body = BodyCache::new();
 
         loop {
             let (x, y) = self.sdk.get_current_pos();
-            let our_id = self.sdk.get_id();
+            let _our_id = self.sdk.get_id();
+
+            // CRITICAL: Initialize direction safely based on position
+            // Don't start moving toward a wall!
+            if current_direction.is_none() {
+                current_direction = Some(Self::find_safe_initial_direction(x, y, width, height));
+            }
+            let current_dir = current_direction.unwrap();
 
             // Get the opposite direction (can't go back)
-            let opposite = match current_direction {
+            let opposite = match current_dir {
                 Direction::North => Direction::South,
                 Direction::South => Direction::North,
                 Direction::East => Direction::West,
@@ -106,59 +115,71 @@ impl<S: Sdk> Snake<S> {
             // CRITICAL: IMMEDIATE WALL COLLISION CHECK - BEFORE ANY PATHFINDING
             // Check if we're moving toward a wall that's too close
             // This is the ACTUAL collision scenario - we're heading into a wall!
-            let (_nx_current, _ny_current) = Self::next_pos(x, y, current_direction);
-            let dist_in_current_dir = Self::distance_in_direction(x, y, current_direction, width, height);
+            let dist_in_current_dir = Self::distance_in_direction(x, y, current_dir, width, height);
             
             // CRITICAL: If we're within 2 cells in our CURRENT direction, we MUST turn!
+            let mut emergency_direction: Option<Direction> = None;
             if dist_in_current_dir <= 2 {
                 // We're heading straight into a wall! Find ANY safe direction that's not toward the wall
-                let mut found_safe_turn = false;
                 
                 // Try perpendicular directions first (less drastic than reversing)
-                let perpendicular_dirs = Self::get_perpendicular_directions(current_direction);
+                let perpendicular_dirs = Self::get_perpendicular_directions(current_dir);
                 
                 for perp_dir in perpendicular_dirs {
                     let (px, py) = Self::next_pos(x, y, perp_dir);
                     if Self::is_valid_position(px, py, width, height) 
                         && !body.contains(px, py)
                         && !self.is_blocked_by_opponent(px, py) {
-                        current_direction = perp_dir;
-                        found_safe_turn = true;
+                        emergency_direction = Some(perp_dir);
                         break;
                     }
                 }
                 
                 // If perpendicular doesn't work, try opposite direction
-                if !found_safe_turn {
+                if emergency_direction.is_none() {
                     let (ox, oy) = Self::next_pos(x, y, opposite);
                     if Self::is_valid_position(ox, oy, width, height)
                         && !body.contains(ox, oy)
                         && !self.is_blocked_by_opponent(ox, oy) {
-                        current_direction = opposite;
-                        found_safe_turn = true;
+                        emergency_direction = Some(opposite);
                     }
                 }
                 
-                if found_safe_turn {
-                    self.sdk.set_direction(current_direction);
-                    let new_head = Self::next_pos(x, y, current_direction);
+                // If emergency direction found, execute immediately
+                if let Some(emergency_dir) = emergency_direction {
+                    current_direction = Some(emergency_dir);
+                    self.sdk.set_direction(emergency_dir);
+                    let new_head = Self::next_pos(x, y, emergency_dir);
                     self.sdk.move_snake();
                     let new_length = self.sdk.get_length();
                     body.advance(new_head, new_length);
                     self.sdk.sleep_remaining_tick();
                     continue; // Skip all other processing
                 }
-                // If no safe turn found, fall through to normal processing
+                // If no safe turn found, we're trapped - fall through but mark current_dir as dangerous
             }
 
-            // Only do expensive food scanning if we're NOT in immediate danger
-            let food_pos = self.find_food_nearby(x, y, 12, our_id, &body);
+            // CRITICAL: If we detected wall danger but couldn't turn, we MUST NOT continue in current direction
+            let dangerous_direction = if dist_in_current_dir <= 2 && emergency_direction.is_none() {
+                Some(current_dir)  // Current direction is dangerous, must avoid
+            } else {
+                None
+            };
+
+            // Simple food scanning - scan nearby area every tick
+            let food_pos = self.scan_food_nearby(x, y, 10, &body);
 
             // Score each possible move (including opposite direction for safety)
             let mut best_direction: Option<Direction> = None;
             let mut best_score = i32::MIN;
+            let current_dir_for_scoring = current_direction.unwrap_or(Direction::North);
 
             for dir in [Direction::North, Direction::South, Direction::East, Direction::West] {
+                // CRITICAL: Skip dangerous direction if we detected wall collision risk
+                if Some(dir) == dangerous_direction {
+                    continue;  // Never choose the dangerous direction!
+                }
+                
                 let (nx, ny) = Self::next_pos(x, y, dir);
 
                 // Check bounds FIRST
@@ -174,14 +195,22 @@ impl<S: Sdk> Snake<S> {
                 // Not our body - observe to check for opponent/food
                 let obs = self.sdk.observe(nx, ny);
                 match obs.item {
-                    Some(ObservationItem::SnakeHead(_)) => continue,
-                    Some(ObservationItem::SnakeBody(_)) => continue,
+                    Some(ObservationItem::SnakeHead(opponent)) => {
+                        if opponent.snake_id != self.sdk.get_id() {
+                            continue;  // Opponent head - AVOID!
+                        }
+                    }
+                    Some(ObservationItem::SnakeBody(opponent)) => {
+                        if opponent.snake_id != self.sdk.get_id() {
+                            continue;  // Opponent body - AVOID!
+                        }
+                    }
                     _ => {}
                 }
 
                 // Score this move
                 let score = self.score_move(
-                    nx, ny, x, y, dir, current_direction, &food_pos, width, height, &body
+                    nx, ny, x, y, dir, current_dir, &food_pos, width, height, &body
                 );
 
                 // Track best valid move
@@ -196,23 +225,56 @@ impl<S: Sdk> Snake<S> {
                 }
             }
 
-            // If no valid move found, try the opposite direction as last resort
+            // If no valid move found, we're trapped - try ANY valid direction
             let final_direction = if let Some(dir) = best_direction {
                 dir
             } else {
-                let (ox, oy) = Self::next_pos(x, y, opposite);
-                if Self::is_valid_position(ox, oy, width, height) && !body.contains(ox, oy) {
-                    opposite
+                // Try all directions including opposite - check opponent too!
+                // Also skip dangerous direction if we detected wall collision risk
+                let mut found_any = false;
+                for try_dir in [Direction::North, Direction::South, Direction::East, Direction::West] {
+                    // Skip dangerous direction
+                    if Some(try_dir) == dangerous_direction {
+                        continue;
+                    }
+                    let (tx, ty) = Self::next_pos(x, y, try_dir);
+                    if Self::is_valid_position(tx, ty, width, height) 
+                        && !body.contains(tx, ty)
+                        && !self.is_blocked_by_opponent(tx, ty) {
+                        current_direction = Some(try_dir);
+                        found_any = true;
+                        break;
+                    }
+                }
+                if found_any {
+                    current_direction.unwrap()
                 } else {
-                    current_direction
+                    // Truly trapped - try ANY valid direction except dangerous one
+                    for try_dir in [Direction::North, Direction::South, Direction::East, Direction::West] {
+                        if Some(try_dir) == dangerous_direction {
+                            continue;
+                        }
+                        let (tx, ty) = Self::next_pos(x, y, try_dir);
+                        if Self::is_valid_position(tx, ty, width, height) && !body.contains(tx, ty) {
+                            current_direction = Some(try_dir);
+                            found_any = true;
+                            break;
+                        }
+                    }
+                    if found_any {
+                        current_direction.unwrap()
+                    } else {
+                        // No valid move except dangerous one - we're doomed, but try it
+                        current_dir_for_scoring
+                    }
                 }
             };
 
-            current_direction = final_direction;
-            self.sdk.set_direction(current_direction);
+            current_direction = Some(final_direction);
+            self.sdk.set_direction(final_direction);
 
             // Compute new head position
-            let new_head = Self::next_pos(x, y, current_direction);
+            let new_head = Self::next_pos(x, y, final_direction);
 
             self.sdk.move_snake();
 
@@ -221,6 +283,26 @@ impl<S: Sdk> Snake<S> {
             body.advance(new_head, new_length);
 
             self.sdk.sleep_remaining_tick();
+        }
+    }
+
+    /// Find a safe initial direction that doesn't move toward a wall
+    fn find_safe_initial_direction(x: u32, y: u32, width: u32, height: u32) -> Direction {
+        // Prefer directions that have more space
+        let dist_north = y;
+        let dist_south = height - 1 - y;
+        let dist_east = width - 1 - x;
+        let dist_west = x;
+        
+        // Find the direction with maximum distance
+        if dist_south >= dist_north && dist_south >= dist_east && dist_south >= dist_west {
+            Direction::South
+        } else if dist_east >= dist_north && dist_east >= dist_west {
+            Direction::East
+        } else if dist_west >= dist_north {
+            Direction::West
+        } else {
+            Direction::North
         }
     }
 
@@ -271,16 +353,10 @@ impl<S: Sdk> Snake<S> {
 }
 
 impl<S: Sdk> Snake<S> {
-    fn find_food_nearby(
-        &self,
-        head_x: u32,
-        head_y: u32,
-        radius: u32,
-        _our_id: u32,
-        body: &BodyCache,
-    ) -> Option<(u32, u32)> {
+    /// Simple food scanning - scan nearby area for food
+    fn scan_food_nearby(&self, head_x: u32, head_y: u32, radius: u32, body: &BodyCache) -> Option<(u32, u32)> {
         let (width, height) = self.sdk.get_arena_size();
-
+        
         for dist in 0..=radius {
             let min_x = if head_x >= dist { head_x - dist } else { 0 };
             let max_x = head_x + dist;
@@ -289,23 +365,18 @@ impl<S: Sdk> Snake<S> {
 
             for y in min_y..=max_y.min(height - 1) {
                 for x in min_x..=max_x.min(width - 1) {
-                    // Skip our own body (free check, saves observe call)
                     if body.contains(x, y) {
                         continue;
                     }
 
                     let obs = self.sdk.observe(x, y);
-                    match obs.item {
-                        Some(ObservationItem::Food(_)) => {
-                            return Some((x, y));
-                        }
-                        Some(ObservationItem::SnakeHead(_)) => {}
-                        _ => {}
+                    if matches!(obs.item, Some(ObservationItem::Food(_))) {
+                        return Some((x, y));
                     }
                 }
             }
         }
-
+        
         None
     }
 
@@ -323,54 +394,64 @@ impl<S: Sdk> Snake<S> {
 
         let mut score = 0i32;
 
-        // Wall distance - now safe since we know nx, ny are in bounds
+        // Wall distance - important for survival
         let dist_left = nx as i32;
         let dist_right = width as i32 - 1 - nx as i32;
         let dist_top = ny as i32;
         let dist_bottom = height as i32 - 1 - ny as i32;
         let min_wall_dist = dist_left.min(dist_right).min(dist_top).min(dist_bottom);
-        score += min_wall_dist * 30;
+        score += min_wall_dist * 50;
 
         // Prefer continuing straight
         if dir == current_dir {
             score += 25;
         }
 
-        // Food attraction
+        // Food attraction - balanced
         if let Some((fx, fy)) = food_pos {
             let current_dist = Self::manhattan_distance(x, y, *fx, *fy);
             let next_dist = Self::manhattan_distance(nx, ny, *fx, *fy);
             let improvement = current_dist as i32 - next_dist as i32;
-            score += improvement * 40;
+            score += improvement * 60;
+            
+            // Bonus for being close to food
+            if next_dist <= 3 {
+                score += 120;
+            } else if next_dist <= 5 {
+                score += 60;
+            }
         }
 
         // Look ahead 1 step (use body cache to skip observe)
         let (nnx, nny) = Self::next_pos(nx, ny, dir);
         if Self::is_valid_position(nnx, nny, width, height) {
             if body.contains(nnx, nny) {
-                score -= 20;
+                score -= 50;  // Increased penalty for our body
             } else {
                 let obs = self.sdk.observe(nnx, nny);
                 match obs.item {
-                    Some(ObservationItem::SnakeHead(_)) | Some(ObservationItem::SnakeBody(_)) => {
-                        score -= 20;
+                    Some(ObservationItem::SnakeHead(_)) => {
+                        score -= 200;  // HEAVY penalty for opponent head - AVOID!
+                    }
+                    Some(ObservationItem::SnakeBody(_)) => {
+                        score -= 100;  // Heavy penalty for opponent body
                     }
                     _ => { score += 20; }
                 }
             }
         } else {
             // Next step would go out of bounds - heavily penalize
-            score -= 100;
+            score -= 500;  // Increased penalty for wall
         }
 
         // Open neighbors bonus (use body cache to skip observe on our body)
         let open_neighbors = self.count_open_neighbors(nx, ny, width, height, body);
         if open_neighbors >= 3 {
-            score += 50;
+            score += 100;  // Increased bonus for open space
         } else if open_neighbors >= 2 {
-            score += 25;
+            score += 50;
         } else if open_neighbors <= 1 {
-            score -= 80;
+            score -= 200;  // Heavy penalty for getting trapped
         }
 
         score

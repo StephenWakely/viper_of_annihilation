@@ -656,7 +656,7 @@ mod score_move_tests {
         );
 
         // Should have lower score due to wall proximity
-        assert!(score < 100); // Less than a position in the middle
+        assert!(score < 200); // Less than a position in the middle (with new weights)
     }
 
     #[test]
