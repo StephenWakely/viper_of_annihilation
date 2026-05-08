@@ -23,6 +23,9 @@
 | 1 | Split when length >= 9 | 5% | ❌ Failed |
 | 2 | Opponent head chasing | 6% | ❌ No change |
 | 3 | Defensive head avoidance | 6% | ❌ No change |
+| 4 | Opponent movement prediction | 6% | ❌ No change |
+| 5 | Cut off opponent (food blocking) | 5% | ❌ Failed |
+| 6 | Tail following | 5% | ❌ Failed |
 
 ---
 
@@ -97,6 +100,36 @@ score = wall_distance * 50 + food_attraction * 60 + open_space * 100;
 - Bucatini doesn't chase
 - Doesn't address real problem
 
+### 4. Opponent Movement Prediction
+**Attempt:** Predict opponent direction and yield before collisions.
+
+**Result:** Win rate unchanged at 6%.
+
+**Root Cause:**
+- Bucatini changes direction frequently
+- Prediction too late to be useful
+- Head-to-head isn't main problem
+
+### 5. Cutting Off Opponent
+**Attempt:** Move between opponent and food to block them.
+
+**Result:** Win rate drops from 6% to 5%.
+
+**Root Cause:**
+- Blocking makes us vulnerable to walls
+- Bucatini finds alternative paths
+- We sacrifice food for ineffective blocking
+
+### 6. Tail Following
+**Attempt:** Follow our tail when food is far to create safe space.
+
+**Result:** Win rate drops from 6% to 5%.
+
+**Root Cause:**
+- Too slow - Bucatini catches up
+- Miss food opportunities
+- Too passive for competitive mode
+
 ---
 
 ## Current Bottlenecks
@@ -129,65 +162,7 @@ score = wall_distance * 50 + food_attraction * 60 + open_space * 100;
 
 ## Breakthrough Ideas 🚀
 
-### 1. Opponent Movement Prediction (HIGH PRIORITY)
-
-**Concept:** Predict where opponent head will be 1-2 ticks ahead.
-
-**Approach:**
-```rust
-// Track opponent head position over last 3 ticks
-let last_op_head = [prev1, prev2, prev3];
-
-// Extrapolate direction
-let opp_dir = predict_direction(last_op_head);
-
-// Predict next 2 positions
-let opp_next1 = apply_direction(opp_head, opp_dir);
-let opp_next2 = apply_direction(opp_next1, opp_dir);
-
-// Yield if collision predicted
-if would_collide_with(our_next, opp_next1) {
-    score -= 500; // Heavy penalty, yield
-}
-```
-
-**Why it might work:**
-- Bucatini moves deterministically
-- We can yield before collision
-- Simple direction prediction is cheap
-
-**Experiment Needed:** Track opponent head, extrapolate, add yield logic.
-
----
-
-### 2. Tail Following / Space Creation (HIGH PRIORITY)
-
-**Concept:** When no food nearby, follow our own tail to create space.
-
-**Approach:**
-```rust
-// Find tail position (last body segment)
-let tail_pos = get_tail_position();
-
-// When food is far (>15 cells away)
-if food_distance > 15 {
-    // Score moves that move toward tail
-    let tail_dist = manhattan(our_pos, tail_pos);
-    let next_tail_dist = manhattan(next_pos, tail_pos);
-    score += (tail_dist - next_tail_dist) * 30;
-}
-```
-
-**Why it might work:**
-- Tail moves forward every tick, creating new space
-- Following tail = guaranteed safe path
-- Prevents self-trapping
-
-**Experiment Needed:** Track tail position, add attraction when food is far.
-
----
-
-### 3. Victory Condition Awareness (MEDIUM PRIORITY)
+### 1. Adaptive Strategy (HIGH PRIORITY)
 
 **Concept:** When ahead (longer snake), play defensively. When behind, take risks.
 
@@ -216,7 +191,7 @@ if our_length > opp_length + 3 {
 
 ---
 
-### 4. Corridor Detection (MEDIUM PRIORITY)
+### 2. Corridor Detection (HIGH PRIORITY)
 
 **Concept:** Detect when entering narrow corridors and prioritize exit.
 
@@ -246,7 +221,29 @@ if neighbors.len() == 2 {
 
 ---
 
-### 5. Opponent Length Tracking (LOW PRIORITY)
+### 3. Aggressive Food Priority (MEDIUM PRIORITY)
+
+**Concept:** When close to food, be MUCH more aggressive about getting it.
+
+**Approach:**
+```rust
+if food_distance <= 5 {
+    // VERY aggressive when food is close
+    food_weight = 150;
+    wall_weight = 30;  // Accept some risk for food
+}
+```
+
+**Why it might work:**
+- Grow faster than opponent
+- Longer snake wins head-to-head
+- Bucatini may be more conservative
+
+**Experiment Needed:** Increase food weight when very close.
+
+---
+
+### 4. Opponent Length Tracking (MEDIUM PRIORITY)
 
 **Concept:** Track opponent length to know if we're winning or losing.
 
@@ -271,26 +268,27 @@ let our_advantage = our_food_count - opp_food_count;
 
 ## Strategic Recommendations
 
-### Phase 1: Opponent Prediction (Target: 10% win rate)
-1. Track opponent head for 3 ticks
-2. Extrapolate direction
-3. Add yield logic for predicted collisions
+### Phase 1: Adaptive Strategy (Target: 10% win rate)
+1. Track our food count
+2. Estimate opponent length
+3. Adjust weights based on game state
+4. Play defensively when ahead
 
-**Success Metric:** Head-to-head deaths drop significantly
+**Success Metric:** Win rate > 8%
 
-### Phase 2: Tail Following (Target: 15% win rate)
-1. Track tail position
-2. Add tail attraction when food is far
+### Phase 2: Corridor Detection (Target: 12% win rate)
+1. Detect narrow corridors
+2. Bonus for going straight
 3. Test and tune
 
 **Success Metric:** Self-collision deaths drop
 
-### Phase 3: Adaptive Strategy (Target: 25%+ win rate)
-1. Track opponent length
-2. Adjust weights based on game state
+### Phase 3: Aggressive Food Priority (Target: 15%+ win rate)
+1. Very aggressive when food is close
+2. Accept some risk for growth
 3. Fine-tune all weights
 
-**Success Metric:** Win rate > 20%
+**Success Metric:** Win rate > 12%
 
 ---
 
@@ -331,11 +329,11 @@ For every change:
 The current 6% win rate is not acceptable. We need breakthrough ideas, not incremental tweaks.
 
 Focus on:
-1. Opponent prediction (they're predictable)
-2. Tail following (creates guaranteed safe space)
-3. Adaptive strategy (exploit game state)
+1. Adaptive strategy (exploit game state)
+2. Corridor detection (prevent self-trapping)
+3. Aggressive food priority (grow faster)
 
-**Next experiment:** Implement opponent head prediction. Test. Measure. Iterate.
+**Next experiment:** Implement adaptive strategy based on relative length. Test. Measure. Iterate.
 
 ---
 
