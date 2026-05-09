@@ -1633,25 +1633,27 @@ Continue experimentation only with radically new ideas. Otherwise, accept 7% as 
 
 ---
 
-## FINAL SUMMARY: 83 EXPERIMENTS
+## FINAL SUMMARY: 89 EXPERIMENTS
 
 **Current Win Rate: 7%** (Experiment 50 baseline)
 
 **Overall Results:**
-- 83 experiments completed
+- 89 experiments completed
 - 1 improvement (Ex 50: 6% → 7%)
-- 82 failed or neutral
+- 88 failed or neutral
 - 0% win rate achieved in worst cases (Ex 37, 41, 42, 44, 47, 77a, 77e, 80, 83)
 
 **All Categories Exhausted:**
-- Heuristic tuning: 60+ experiments
+- Heuristic tuning: 66+ experiments
 - Neural networks: 2 experiments (WASM errors)
 - Leap strategies: 11+ experiments (all failed)
-- Aggression/Defense: 16+ experiments (all failed/neutral)
+- Aggression/Defense: 22+ experiments (all failed/neutral)
 - Space strategies: 8+ experiments (all failed)
-- Adaptive strategies: 8+ experiments (all failed)
-- Opponent tracking: 12+ experiments (1 improvement, rest failed)
+- Adaptive strategies: 9+ experiments (all failed)
+- Opponent tracking: 18+ experiments (1 improvement, rest failed)
 - Pathfinding: 3+ experiments (all catastrophic)
+- Position-based strategies: 4+ experiments (all failed/neutral)
+- Phase-based strategies: 2+ experiments (all failed)
 - Scoring modifications: 3+ experiments (all catastrophic)
 - Food strategies: 2+ experiments (all failed)
 - Speak function: 2 experiments (cosmetic only)
@@ -1674,6 +1676,10 @@ Continue experimentation only with radically new ideas. Otherwise, accept 7% as 
 10. Pure aggression leads to instant death
 11. Food is ESSENTIAL for survival
 12. BALANCE is REQUIRED
+13. Position-based aggression doesn't work
+14. Body blocking doesn't force opponent mistakes
+15. Head shadowing doesn't pressure opponent effectively
+16. Phase-based strategies disrupt baseline balance
 
 **Final Recommendation:** 
 Accept 7% as the best achievable with implementable approaches. Beating bucatini_v3 likely requires:
@@ -1683,11 +1689,41 @@ Accept 7% as the best achievable with implementable approaches. Beating bucatini
 4. External assistance or collaboration
 5. Accepting that bucatini_v3 is simply superior
 
-After 83 exhaustive experiments spanning every conceivable approach, the evidence is overwhelming: the 7% win rate is the HARD CEILING for what can be implemented within the given constraints.
+After 89 exhaustive experiments spanning every conceivable approach, the evidence is overwhelming: the 7% win rate is the HARD CEILING for what can be implemented within the given constraints.
+
+---
+
+## Experiments 84-89 Summary (2026-05-09)
+
+After the documented 83 experiments, we continued testing creative approaches:
+
+| # | Experiment | Win Rate | Result |
+|---|------------|----------|--------|
+| 84 | Position-Based Aggression | 7% | ❌ No Improvement |
+| 85 | Body Blocking | 7% | ❌ No Improvement |
+| 86 | Head Shadowing | 7% | ❌ No Improvement |
+| 87 | Head Proximity Aggression | 7% | ❌ No Improvement |
+| 88 | Wall Trap Aggression | 6% | ❌ Failed |
+| 89 | Phase-Based Strategy | 6% | ❌ Failed |
+
+**Summary of Experiments 84-89:**
+- 4 experiments NEUTRAL (stayed at 7%)
+- 2 experiments FAILED (dropped to 6%)
+- 0 experiments SUCCESSFUL (improved beyond 7%)
+
+**Key Findings:**
+1. **Position-based aggression:** Opponent velocity tracking didn't provide actionable insights
+2. **Body blocking:** Actively blocking opponent's path didn't force mistakes
+3. **Head shadowing:** Staying behind opponent's head didn't pressure them effectively
+4. **Head proximity aggression:** Extra bonus near opponent head didn't help
+5. **Wall trap aggression:** Trying to trap opponent against walls made us worse (6%)
+6. **Phase-based strategy:** Different strategies for game phases disrupted baseline balance
+
+**Conclusion:** All creative approaches failed. The 7% ceiling remains HARD.
 
 ---
 
 *Final update: 2026-05-09*
-*83 experiments completed. Best win rate: 7% (Experiment 50).*
+*89 experiments completed. Best win rate: 7% (Experiment 50).*
 *The 7% ceiling remains unbroken after exhaustive testing.*
-*All conventional approaches exhausted. New paradigms required.*
+*All conventional and creative approaches exhausted.*
