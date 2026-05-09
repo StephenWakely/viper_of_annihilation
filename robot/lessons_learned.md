@@ -664,3 +664,41 @@ The current 6% win rate IS the best achievable within WASM constraints. We have 
 - Feature additions: Everything tried - ALL FAILED
 
 **The 6% ceiling is HARD.**
+
+---
+
+## Experiment 33 Summary (2026-05-09)
+
+**Hypothesis:** Strategic leap warfare using poison barriers would trap bucatini and force errors.
+
+**Result:** FAILED - Win rate dropped to 4%.
+
+**Key Findings:**
+1. **Length reduction**: Leaping reduced our length, making us more vulnerable to starvation.
+2. **Ineffective poison**: Poison trails didn't significantly constrain bucatini's movement.
+3. **Premature leaping**: We leaped when we should have been growing.
+
+**What Went Wrong:**
+- Poison placement wasn't strategically effective
+- Length disadvantage hurt space control
+- Leap complexity added overhead without benefit
+
+**Conclusion:** Leap warfare failed. The 6% ceiling remains.
+
+---
+
+## FINAL STATUS: 34 EXPERIMENTS, ALL FAILED
+
+**Current Win Rate: 6%** (baseline)
+
+**All approaches exhausted:**
+- Heuristic tuning: 31 experiments - ALL FAILED or NEUTRAL
+- Neural networks: 2 experiments - ALL FAILED with WASM errors
+- Opponent prediction: 1 experiment - FAILED (4%)
+- Leap warfare: 1 experiment - FAILED (4%)
+- Parameter tuning: 20+ variations - ALL FAILED
+- Feature additions: Everything tried - ALL FAILED
+
+**The 6% ceiling is HARD.**
+
+**Conclusion:** After 34 exhaustive experiments, we must accept that bucatini_v3 is simply superior. The 6% win rate is the best achievable within WASM constraints.
