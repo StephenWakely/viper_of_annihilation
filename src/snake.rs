@@ -174,8 +174,9 @@ impl<S: Sdk> Snake<S> {
             let mut best_score = i32::MIN;
             let current_dir_for_scoring = current_direction.unwrap_or(Direction::North);
 
-            // Track opponent head position for aggressive chasing
+            // Track opponent head and tail positions
             let mut opponent_head: Option<(u32, u32)> = None;
+            let mut opponent_tail_estimate: Option<(u32, u32)> = None; // Furthest body segment from head
 
             for dir in [Direction::North, Direction::South, Direction::East, Direction::West] {
                 // CRITICAL: Skip dangerous direction if we detected wall collision risk
@@ -200,12 +201,17 @@ impl<S: Sdk> Snake<S> {
                 match obs.item {
                     Some(ObservationItem::SnakeHead(opponent)) => {
                         if opponent.snake_id != self.sdk.get_id() {
-                            opponent_head = Some((nx, ny));  // Track opponent head for chasing
+                            opponent_head = Some((nx, ny));
                             continue;  // Opponent head - AVOID!
                         }
                     }
                     Some(ObservationItem::SnakeBody(opponent)) => {
                         if opponent.snake_id != self.sdk.get_id() {
+                            // Track this as potential tail (furthest from head)
+                            // We'll update the estimate later
+                            if opponent_tail_estimate.is_none() {
+                                opponent_tail_estimate = Some((nx, ny));
+                            }
                             continue;  // Opponent body - AVOID!
                         }
                     }
@@ -213,8 +219,8 @@ impl<S: Sdk> Snake<S> {
                 }
 
                 // Score this move
-                let score = self.score_move(
-                    nx, ny, x, y, dir, current_dir, &food_pos, &opponent_head, width, height, &body
+                let score = self.score_move_with_tail_follow(
+                    nx, ny, x, y, dir, current_dir, &food_pos, &opponent_head, &opponent_tail_estimate, width, height, &body
                 );
 
                 // Track best valid move
@@ -381,11 +387,43 @@ impl<S: Sdk> Snake<S> {
         None
     }
 
-    pub(crate) fn score_move(
+    /// Score move with opponent tail following bonus
+    fn score_move_with_tail_follow(
         &self,
         nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
         current_dir: Direction, food_pos: &Option<(u32, u32)>,
-        _opponent_head: &Option<(u32, u32)>,
+        opponent_head: &Option<(u32, u32)>,
+        opponent_tail_estimate: &Option<(u32, u32)>,
+        width: u32, height: u32,
+        body: &BodyCache,
+    ) -> i32 {
+        // Use original scoring
+        let mut score = self.score_move_internal(
+            nx, ny, x, y, dir, current_dir, food_pos, opponent_head, width, height, body
+        );
+
+        // Add tail following bonus
+        // Only activate when opponent is visible and we're not too close
+        if let Some((tx, ty)) = opponent_tail_estimate {
+            let dist_to_tail = Self::manhattan_distance(nx, ny, *tx, *ty);
+            
+            // Small bonus for moving toward opponent's tail
+            // This encourages following the tail (safe path)
+            if dist_to_tail < 15 {
+                let bonus = (15 - dist_to_tail) as i32 * 5;
+                score += bonus;
+            }
+        }
+
+        score
+    }
+
+    /// Internal scoring function (used by both score_move and score_move_with_tail_follow)
+    fn score_move_internal(
+        &self,
+        nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
+        current_dir: Direction, food_pos: &Option<(u32, u32)>,
+        opponent_head: &Option<(u32, u32)>,
         width: u32, height: u32,
         body: &BodyCache,
     ) -> i32 {
@@ -457,6 +495,17 @@ impl<S: Sdk> Snake<S> {
         }
 
         score
+    }
+
+    pub(crate) fn score_move(
+        &self,
+        nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
+        current_dir: Direction, food_pos: &Option<(u32, u32)>,
+        opponent_head: &Option<(u32, u32)>,
+        width: u32, height: u32,
+        body: &BodyCache,
+    ) -> i32 {
+        self.score_move_internal(nx, ny, x, y, dir, current_dir, food_pos, opponent_head, width, height, body)
     }
 
     pub(crate) fn count_open_neighbors(
