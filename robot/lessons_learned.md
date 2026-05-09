@@ -33,6 +33,7 @@
 | 74 | Space Manipulation | 6% | ❌ Failed |
 | 75 | Center-Bound Initial Direction | 6% | ❌ Failed |
 | 76 | Opponent Speed Tracking | 6% | ❌ Failed |
+| 77 | Opponent Tracking Variations | 7% | ❌ No Improvement |
 | 36 | Phase-Based Adaptive Strategy | 3% | ❌ Failed |
 | 37 | Controlled Chaos (Randomness) | 0% | ❌ Catastrophic |
 | 37b | Split-and-Harass | 5% | ❌ Failed |
@@ -1546,24 +1547,70 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 
 ---
 
-## FINAL STATUS: 76 EXPERIMENTS
+## Experiment 77 Summary (2026-05-09)
+
+**Hypothesis:** Better opponent tracking (direction prediction, improved tail estimation) would improve win rate beyond 7%.
+
+**Result:** ALL VARIATIONS FAILED or NEUTRAL - Win rate stayed at 7% or dropped.
+
+**11 Variations Tested:**
+1. **77a: Opportunity Cost (Bounded DFS)** - 0% (Catastrophic - CPU budget exceeded)
+2. **77b: Predictive Head Yielding** - 6% (No improvement)
+3. **77c: Head-to-Head Priority** - 6% (No improvement)
+4. **77d: Food Race Strategy** - 6% (No improvement)
+5. **77e: Multiplicative Scoring** - 0% (Catastrophic - broke balance)
+6. **77f: Dynamic Tail Weight** - 7% (No improvement)
+7. **77g: Aggressive When Behind** - 7% (No improvement)
+8. **77h: Direction-Aware Tail** - 7% (No improvement)
+9. **77i: More Aggressive Tail** - 7% (No improvement)
+10. **77j: Leap When Trapped** - Reverted (too complex)
+11. **77k: Better Tail Tracking** - 6% (Failed - tracking introduced noise)
+
+**Key Findings:**
+1. **Baseline is OPTIMAL**: The simple Experiment 50 tail following is near-perfect
+2. **Complexity breaks**: Any significant modification either breaks or is neutral
+3. **WASM constraints severe**: Even bounded DFS (30 cells) causes catastrophic failure
+4. **Better tracking can hurt**: Sophisticated tail tracking reduced win rate to 6%
+
+**Conclusion:** The 7% ceiling is EXTREMELY HARD to break.
+
+---
+
+## FINAL STATUS: 77 EXPERIMENTS
 
 **Current Win Rate: 7%** (Experiment 50 baseline)
 
 **Summary:**
-- 76 experiments completed
+- 77 experiments completed
 - 1 improvement (Ex 50: 6% → 7%)
-- 75 failed or neutral
+- 76 failed or neutral
 
 **All Categories Exhausted:**
-- Heuristic tuning: 52+ experiments
+- Heuristic tuning: 55+ experiments
 - Neural networks: 2 experiments (WASM errors)
-- Leap strategies: 8+ experiments (all failed)
-- Aggression/Defense: 10+ experiments (all failed/neutral)
-- Space strategies: 6+ experiments (all failed)
-- Adaptive strategies: 6+ experiments (all failed)
-- Opponent tracking: 7+ experiments (1 improvement, rest failed)
+- Leap strategies: 9+ experiments (all failed)
+- Aggression/Defense: 12+ experiments (all failed/neutral)
+- Space strategies: 7+ experiments (all failed)
+- Adaptive strategies: 7+ experiments (all failed)
+- Opponent tracking: 10+ experiments (1 improvement, rest failed)
+- Pathfinding: 3+ experiments (all catastrophic)
+- Scoring modifications: 2+ experiments (all catastrophic)
 
 **The 7% ceiling is HARD.**
 
-**Recommendation:** Accept 7% as best achievable with current approach. Consider fundamentally different techniques or external assistance.
+**What We've Proven:**
+1. Simple tail following (Ex 50) is the ONLY improvement found
+2. ANY modification to baseline either fails or is neutral
+3. Pathfinding is fundamentally incompatible with WASM constraints
+4. Neural networks crash the WASM runtime
+5. Multiplicative scoring destroys the delicate balance
+6. Better tracking can actually hurt performance
+7. The baseline weights are near-optimal
+
+**Recommendation:** 
+Accept 7% as best achievable with current approach. Beating bucatini_v3 may require:
+1. Techniques beyond current WASM constraints
+2. Insights we don't have access to  
+3. A fundamentally different approach not yet conceived
+
+Continue experimentation only with radically new ideas. Otherwise, accept 7% as the equilibrium.

@@ -11,8 +11,6 @@ pub struct BodyCache {
     pub ready: bool,
 }
 
-
-
 impl BodyCache {
     pub fn new() -> Self {
         Self {
@@ -420,7 +418,7 @@ impl<S: Sdk> Snake<S> {
         &self,
         nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
         current_dir: Direction, food_pos: &Option<(u32, u32)>,
-        opponent_head: &Option<(u32, u32)>,
+        _opponent_head: &Option<(u32, u32)>,
         width: u32, height: u32,
         body: &BodyCache,
     ) -> i32 {
