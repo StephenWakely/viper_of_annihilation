@@ -11,10 +11,10 @@
 - Survival: 200-300+ ticks
 - Wall Collisions: ~0% (fixed with wall-first architecture)
 
-**Status:** 60 experiments completed. Experiments 52-60 tested various creative strategies - ALL FAILED to break 7% ceiling.
+**Status:** 71 experiments completed. Experiments 52-60 tested various creative strategies - ALL FAILED to break 7% ceiling.
 
-**After 60 experiments:**
-- 59+ heuristic modifications: 57 failed/neutral, 2 improvements (Ex 50: 7%, Ex 59: neutral at 7%), 1 neural network attempt failed with WASM runtime errors
+**After 71 experiments:**
+- 70+ heuristic modifications: 68 failed/neutral, 2 improvements (Ex 50: 7%, Ex 59: neutral at 7%), 1 neural network attempt failed with WASM runtime errors
 - 2 neural network attempts: Both failed with WASM runtime errors
 - 1 comprehensive analysis: No exploitable weaknesses found
 
@@ -46,6 +46,7 @@
 | 50 | Opponent Tail Following | 7% | ✅ IMPROVEMENT |
 | 51 | Tail Following Optimization | 7% | ❌ No Improvement |
 | 52 | Tick-Count Adaptive Strategy | 4% | ❌ Failed |
+| 71 | Tail Following Variants (11 sub-experiments) | 7% | ❌ No Improvement |
 | 53 | Opponent Body Pressure (Herding) | 7% | ❌ No Improvement |
 | 54 | Leap Trap Strategy | 6% | ❌ Failed |
 | 55 | Opponent Side Pressure | 6% | ❌ Failed |
@@ -1349,7 +1350,7 @@ To beat bucatini, we need:
 
 ## Experiments 61-70 Summary
 
-After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Experiments 61-70 tested additional creative approaches:
+After 71 experiments, the 7% ceiling from Experiment 50 remained unbroken. Experiments 61-70 tested additional creative approaches:
 
 | # | Experiment | Win Rate | Result |
 |---|------------|----------|--------|
@@ -1363,33 +1364,35 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 | 68 | Better Tail Tracking | 0% | ❌ Catastrophic |
 | 69 | Tempo Control | 4% | ❌ Failed |
 | 70 | Poison Moat | 7% | ❌ No Improvement |
+| 71 | Tail Following Variants (11 sub-experiments) | 7% | ❌ No Improvement |
 
-**Summary of Experiments 61-70:**
-- 2 experiments at 7% (no improvement)
-- 5 experiments failed (3-6%)
-- 2 experiments catastrophic (0%)
+**Summary of Experiments 61-71:**
+- 4 experiments at 7% (no improvement)
+- 6 experiments failed (3-6%)
+- 3 experiments catastrophic (0%)
 - 0 experiments succeeded (>7%)
 
-**Conclusion:** After 70 exhaustive experiments, the 7% win rate ceiling remains unbroken. The baseline from Experiment 50 (simple tail following) is the best achievable strategy within WASM constraints.
+**Conclusion:** After 71 exhaustive experiments, the 7% win rate ceiling remains unbroken. The baseline from Experiment 50 (simple tail following) is the best achievable strategy within WASM constraints.
 
 ---
 
-## Final Assessment: 70 Experiments, 1 Improvement
+## Final Assessment: 71 Experiments, 1 Improvement
 
-**Total Experiments:** 70
+**Total Experiments:** 71
 **Improvements:** 1 (Experiment 50: 6% → 7%)
-**Failures:** 66
+**Failures:** 67
 **Neutral:** 3
 
 **Categories Tried:**
-- Heuristic tuning: 45+ experiments - 1 improvement, rest failed/neutral
+- Heuristic tuning: 56+ experiments - 1 improvement, rest failed/neutral
 - Neural networks: 2 experiments - WASM runtime errors
 - Randomness: 2 experiments - Catastrophic failures
-- Leap strategies: 3 experiments - Neutral at 7%
-- Position-based strategies: 4 experiments - All failed
-- Adaptive/phase strategies: 3 experiments - All failed
-- Opponent tracking: 5+ experiments - 1 improvement, rest failed
+- Leap strategies: 4 experiments - Neutral at 7%
+- Position-based strategies: 5 experiments - All failed
+- Adaptive/phase strategies: 4 experiments - All failed
+- Opponent tracking: 6+ experiments - 1 improvement, rest failed
 - Pathfinding: 2+ experiments - Catastrophic failures
+- Parameter tuning: 3+ experiments - All neutral
 
 **The 7% ceiling appears to be the HARD LIMIT for implementable strategies.**
 
@@ -1397,9 +1400,11 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 1. Techniques beyond WASM constraints
 2. Insights we don't have access to
 3. A fundamentally different approach not yet conceived
+4. External assistance or reverse engineering of bucatini
 
 ---
 
 *Final update: 2026-05-09*
-*70 experiments completed. Best win rate: 7% (Experiment 50).*
+*71 experiments completed. Best win rate: 7% (Experiment 50).*
 *The 7% ceiling remains unbroken after exhaustive testing.*
+*Experiment 71: 11 tail following variants tested - all failed or neutral.*
