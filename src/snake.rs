@@ -207,9 +207,25 @@ impl<S: Sdk> Snake<S> {
                     }
                     Some(ObservationItem::SnakeBody(opponent)) => {
                         if opponent.snake_id != self.sdk.get_id() {
-                            // Track this as potential tail (furthest from head)
-                            if opponent_tail_estimate.is_none() {
-                                opponent_tail_estimate = Some((nx, ny));
+                            // Track the furthest body segment from opponent head as tail estimate
+                            if let Some((ohx, ohy)) = opponent_head {
+                                let dist_to_head = Self::manhattan_distance(nx, ny, ohx, ohy);
+                                match opponent_tail_estimate {
+                                    Some((prev_tx, prev_ty)) => {
+                                        let prev_dist = Self::manhattan_distance(prev_tx, prev_ty, ohx, ohy);
+                                        if dist_to_head > prev_dist {
+                                            opponent_tail_estimate = Some((nx, ny));
+                                        }
+                                    }
+                                    None => {
+                                        opponent_tail_estimate = Some((nx, ny));
+                                    }
+                                }
+                            } else {
+                                // No head yet, just take the first body segment
+                                if opponent_tail_estimate.is_none() {
+                                    opponent_tail_estimate = Some((nx, ny));
+                                }
                             }
                             continue;  // Opponent body - AVOID!
                         }
