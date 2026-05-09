@@ -11,7 +11,7 @@
 - Survival: 200-300+ ticks
 - Wall Collisions: ~0% (fixed with wall-first architecture)
 
-**Status:** 60 experiments completed. Experiments 52-60 tested various creative strategies - ALL FAILED to break 7% ceiling.
+**Status:** 71 experiments completed. Experiments 52-71 tested various creative strategies - ALL FAILED to break 7% ceiling.
 
 **After 60 experiments:**
 - 59+ heuristic modifications: 57 failed/neutral, 2 improvements (Ex 50: 7%, Ex 59: neutral at 7%), 1 neural network attempt failed with WASM runtime errors
@@ -46,6 +46,7 @@
 | 50 | Opponent Tail Following | 7% | ✅ IMPROVEMENT |
 | 51 | Tail Following Optimization | 7% | ❌ No Improvement |
 | 52 | Tick-Count Adaptive Strategy | 4% | ❌ Failed |
+| 71 | Predictive Poison Strike | 6% | ❌ Failed |
 | 53 | Opponent Body Pressure (Herding) | 7% | ❌ No Improvement |
 | 54 | Leap Trap Strategy | 6% | ❌ Failed |
 | 55 | Opponent Side Pressure | 6% | ❌ Failed |
@@ -1401,5 +1402,33 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 ---
 
 *Final update: 2026-05-09*
-*70 experiments completed. Best win rate: 7% (Experiment 50).*
+*71 experiments completed. Best win rate: 7% (Experiment 50).*
 *The 7% ceiling remains unbroken after exhaustive testing.*
+
+---
+
+## Experiment 71 Summary (2026-05-09)
+
+**Hypothesis:** Using leap OFFENSIVELY to place poison directly in opponent's predicted path would improve win rate.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. **Prediction Inaccuracy**: Bucatini's movement is too unpredictable for simple velocity-based models
+2. **Leap Cost**: Losing length from leap hurts space control
+3. **Timing Window**: The leap must be exactly aligned with opponent's position - too narrow
+4. **Scoring Disruption**: Adding prediction logic disrupted the balanced baseline
+
+**What Went Wrong:**
+- Simple velocity prediction doesn't capture bucatini's actual movement patterns
+- Leap shrinks us, making us more vulnerable long-term
+- Poison placement at old tail position doesn't match our "aim"
+- The complexity broke the robust baseline scoring
+
+**Conclusion:** Predictive poison strike FAILED. The 7% ceiling remains.
+
+---
+
+*Experiment 71 completed: FAILED - 6% win rate*
+*Best win rate remains: 7% (Experiment 50 - Opponent Tail Following)*
+*71 experiments completed. The 7% ceiling remains unbroken.*
