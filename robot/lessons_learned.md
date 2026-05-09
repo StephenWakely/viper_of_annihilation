@@ -34,6 +34,13 @@
 | 12 | Split strategy (implemented) | 3% | ❌ Failed |
 | 13 | Increased wall weight | 1% | ❌ Catastrophic |
 | 14 | Decreased open neighbors | 6% | ❌ No change |
+| 15 | BFS pathfinding to food | 0% | ❌ Catastrophic |
+| 16 | Head-to-head collision detection | 1% | ❌ Failed |
+| 17 | Hyper-aggressive food seeking | 3% | ❌ Failed |
+| 18 | 2-step lookahead scoring | 3% | ❌ Failed |
+| 19 | Randomized decision making | 3% | ❌ Failed |
+| 20 | Conservative opponent behavior | 6% | ❌ No change |
+| 21 | Food interception strategy | 4% | ❌ Failed |
 
 ---
 
