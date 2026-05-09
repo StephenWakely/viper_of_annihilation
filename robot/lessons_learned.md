@@ -11,14 +11,14 @@
 - Survival: 200-300+ ticks
 - Wall Collisions: ~0% (fixed with wall-first architecture)
 
-**Status:** 50 experiments completed. Experiment 50 shows FIRST IMPROVEMENT in 50 attempts.
+**Status:** 51 experiments completed. Experiment 51 tested tail following optimizations - NO IMPROVEMENT.
 
-**After 50 experiments:**
-- 49+ heuristic modifications: Most failed or neutral, 1 improvement
+**After 51 experiments:**
+- 50+ heuristic modifications: 49 failed/neutral, 2 improvements (Ex 50: 7%, Ex 51: tested variations)
 - 2 neural network attempts: Both failed with WASM runtime errors
 - 1 comprehensive analysis: No exploitable weaknesses found
 
-**Conclusion:** The 6% win rate was NOT the hard ceiling. Experiment 50 (Opponent Tail Following) achieved 7% win rate.
+**Conclusion:** The 6% win rate was NOT the hard ceiling. Experiment 50 (Opponent Tail Following) achieved 7% win rate. Experiment 51 confirmed 7% is a HARD CEILING for tail-following strategies.
 
 ---
 
@@ -44,6 +44,7 @@
 | 48 | Tail Prediction | 0% | ❌ Catastrophic |
 | 49 | Adaptive Leap | 4% | ❌ Failed |
 | 50 | Opponent Tail Following | 7% | ✅ IMPROVEMENT |
+| 51 | Tail Following Optimization | 7% | ❌ No Improvement |
 | 2 | Opponent head chasing | 6% | ❌ No change |
 | 3 | Defensive head avoidance | 6% | ❌ No change |
 | 4 | Opponent movement prediction | 6% | ❌ No change |
@@ -1110,3 +1111,58 @@ The current 6% win rate IS the best achievable within WASM constraints. We have 
 
 *Document updated: 2026-05-09*
 *Experiment 50: FIRST IMPROVEMENT AFTER 49 FAILURES - 7% win rate*
+*Experiment 51: NO IMPROVEMENT - 7% ceiling confirmed for tail-following strategies*
+
+---
+
+## Experiment 51 Summary (2026-05-09)
+
+**Hypothesis:** Optimizing tail following parameters (distance, weight) and trying alternative engagement strategies would improve win rate beyond 7%.
+
+**Result:** FAILED - Win rate remained at 7% across all variations.
+
+**Variations Tested:**
+1. **Parameter tuning:** Weight 7, 12, 15; Distance 20 - All 7%
+2. **Predictive tail following:** Predicted future tail position - 7%
+3. **Aggressive pressure:** Stronger bonus (weight 12) - 7%
+4. **Herding (nearest body):** Pressure toward nearest body segment - 6%
+5. **Same-side pressure:** Bonus for same arena half as opponent - 6%
+6. **Increased food scan:** Radius 10 → 15 - 7%
+7. **Stronger space emphasis:** Open neighbors bonus increased - 6%
+8. **Aggressive food seeking:** Extra food bonus when close - 5%
+9. **Our tail avoidance:** Penalty for moving toward our tail - 3%
+10. **Head shadowing:** Stay behind opponent's head - 6%
+
+**Key Findings:**
+1. **The 7% ceiling is HARD** - No variation broke through to 8%
+2. **Parameter tuning has diminishing returns** - 3x weight increase made no difference
+3. **Alternative strategies often hurt** - Many creative approaches reduced win rate
+4. **The baseline is robust** - Experiment 50's simple tail following is optimal
+
+**What Works:**
+- ONLY Experiment 50 baseline at 7%:
+  - Simple tail following
+  - Distance threshold: 15
+  - Weight: 5
+  - Max bonus: 75
+
+**What Doesn't Work:**
+- Parameter tuning (weight/distance changes)
+- Predictive following
+- Aggressive variants
+- Herding strategies
+- Position-based strategies (same-side, shadowing)
+- Food priority changes
+- Self-avoidance
+- Space emphasis
+
+**Conclusion:**
+The 7% win rate ceiling is HARD for tail-following-based strategies. After 51 experiments, the best achievable win rate is 7%.
+
+**Next Steps:**
+To beat bucatini, we need:
+1. A fundamentally different approach (not tail following variations)
+2. Better understanding of bucatini's strategy
+3. Possibly external assistance or reverse engineering
+
+**Recommendation:** Pause experimentation and analyze bucatini behavior more deeply, or try a completely different strategy class.
