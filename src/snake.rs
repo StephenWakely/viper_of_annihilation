@@ -79,11 +79,12 @@ impl BodyCache {
 /// Main snake game logic
 pub struct Snake<S: Sdk> {
     sdk: S,
+    tick_count: u32,  // EXPERIMENT 81: Track ticks for speak timing
 }
 
 impl<S: Sdk> Snake<S> {
     pub fn new(sdk: S) -> Self {
-        Self { sdk }
+        Self { sdk, tick_count: 0 }
     }
 
     pub fn run(&mut self) {
@@ -94,6 +95,18 @@ impl<S: Sdk> Snake<S> {
         loop {
             let (x, y) = self.sdk.get_current_pos();
             let _our_id = self.sdk.get_id();
+            
+            // EXPERIMENT 81: Increment tick counter
+            self.tick_count += 1;
+            
+            // Speak at strategic moments
+            if self.tick_count % 50 == 0 {
+                // Speak every 50 ticks
+                self.sdk.speak("HERE");
+            }
+            
+            // Speak when opponent is close (will be added in scoring loop)
+            // For now, just test periodic speaking
 
             // CRITICAL: Initialize direction safely based on position
             // Don't start moving toward a wall!
