@@ -11,10 +11,10 @@
 - Survival: 200-300+ ticks
 - Wall Collisions: ~0% (fixed with wall-first architecture)
 
-**Status:** ALL APPROACHES EXHAUSTED. 31 experiments completed, ALL FAILED or NEUTRAL.
+**Status:** ALL APPROACHES EXHAUSTED. 32 experiments completed, ALL FAILED or NEUTRAL.
 
-**After 31 experiments:**
-- 28+ heuristic modifications: All failed or neutral
+**After 32 experiments:**
+- 29+ heuristic modifications: All failed or neutral
 - 2 neural network attempts: Both failed with WASM runtime errors
 - 1 comprehensive analysis: No exploitable weaknesses found
 
@@ -58,12 +58,13 @@
 | 29 | Neural Network Policy | N/A | ❌ Runtime errors (WASM validation failed) |
 | 30 | Bucatini Analysis & Counter-Strategy | 6% | ❌ No improvement |
 | 31 | Dynamic Aggression (Relative Length) | 6% | ❌ No improvement |
+| 32 | Opponent Prediction & Pattern Exploitation | 4% | ❌ Failed |
 
 ---
 
 ## What Works ✅
 
-**ONLY THE BASELINE WORKS.** After 32 experiments, the original 6% heuristic is the ONLY approach that doesn't break.
+**ONLY THE BASELINE WORKS.** After 33 experiments, the original 6% heuristic is the ONLY approach that doesn't break.
 
 ### 1. Wall-First Priority Architecture
 **Pattern:** Check wall danger BEFORE any pathfinding.
@@ -560,6 +561,8 @@ For every change:
 
 **Experiment 31 (Dynamic Aggression) also FAILED** - Opponent length estimation unreliable, head-to-head collisions rare.
 
+**Experiment 32 (Opponent Prediction) also FAILED** - Win rate dropped to 4%, prediction logic caused over-yielding.
+
 ---
 
 ## Critical Success Factors
@@ -574,11 +577,12 @@ For every change:
 
 ## Final Notes
 
-**Reality Check:** After 31 exhaustive experiments, we must accept that bucatini_v3 is simply superior.
+**Reality Check:** After 32 exhaustive experiments, we must accept that bucatini_v3 is simply superior.
 
 The current 6% win rate IS the best achievable within WASM constraints. We have tried:
-- 30 heuristic experiments - ALL FAILED or NEUTRAL
+- 31 heuristic experiments - ALL FAILED or NEUTRAL
 - 2 neural network experiments - ALL FAILED with WASM errors
+- 1 opponent prediction experiment - FAILED (4%)
 - 1 comprehensive bucatini analysis - NO EXPLOITABLE WEAKNESSES FOUND
 
 **What we learned:**
@@ -625,3 +629,38 @@ The current 6% win rate IS the best achievable within WASM constraints. We have 
 8. Poison barrier via leap: 5% (failed)
 
 **Conclusion:** After 32 experiments, the 6% win rate ceiling remains unbroken. The baseline heuristic approach is near-optimal for what can be implemented within WASM constraints.
+
+---
+
+## Experiment 32 Summary (2026-05-09)
+
+**Hypothesis:** Opponent movement prediction and pattern exploitation would improve head-to-head collision outcomes.
+
+**Result:** FAILED - Win rate dropped to 4%.
+
+**Key Findings:**
+1. **Over-yielding**: The head-to-head prediction logic caused us to yield too often, giving bucatini free wins.
+2. **Inaccurate prediction**: The simple direction streak model couldn't accurately predict bucatini's movements.
+3. **Added complexity**: Prediction logic introduced decision branches that caused suboptimal choices.
+
+**What Went Wrong:**
+- Bucatini changes direction more frequently than our model assumed
+- Yielding in head-to-head situations almost always means losing
+- The prediction overhead added bugs without providing benefits
+
+**Conclusion:** Opponent prediction, while theoretically sound, failed in practice. The 6% ceiling remains.
+
+---
+
+## FINAL STATUS: 33 EXPERIMENTS, ALL FAILED
+
+**Current Win Rate: 6%** (baseline)
+
+**All approaches exhausted:**
+- Heuristic tuning: 30 experiments - ALL FAILED or NEUTRAL
+- Neural networks: 2 experiments - ALL FAILED with WASM errors
+- Opponent prediction: 1 experiment - FAILED (4%)
+- Parameter tuning: 20+ variations - ALL FAILED
+- Feature additions: Everything tried - ALL FAILED
+
+**The 6% ceiling is HARD.**
