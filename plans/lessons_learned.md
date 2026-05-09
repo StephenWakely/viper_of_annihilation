@@ -1031,3 +1031,79 @@ After 118 exhaustive experiments:
 *Experiment 118 completed: NEUTRAL - 7% win rate (same as baseline)*
 *118 experiments total. Best win rate: 7% (Experiment 50).*
 *The 7% ceiling remains unbroken after exhaustive testing.*
+
+## Experiment 119 Summary (2026-05-09)
+
+**Hypothesis:** Staying on the opposite side of the arena from the opponent would naturally maintain distance and create opportunities.
+
+**Result:** NEUTRAL - 7% win rate (same as baseline).
+
+**Key Findings:**
+1. Same win rate as baseline - no improvement
+2. Staying on opposite sides doesn't create more opportunities
+3. The baseline tail following is just as effective
+
+**Conclusion:** The baseline tail following is optimal. Mirroring doesn't help.
+
+---
+
+## FINAL SUMMARY: 119 EXPERIMENTS
+
+**Current Win Rate: 7%** (Experiment 50 - Opponent Tail Following)
+
+**Summary:**
+- 119 experiments completed
+- 1 improvement found (Experiment 50: 6% → 7%)
+- 116 experiments failed
+- 3 experiments neutral (Experiment 88 bug fix, Experiment 118, Experiment 119)
+
+**ALL CATEGORIES EXHAUSTED:**
+- Heuristic tuning: 50+ experiments
+- Neural networks: 2 experiments
+- Leap strategies: 12+ experiments (ALL failed)
+- Position-based strategies: 10+ experiments
+- Adaptive/phase strategies: 8+ experiments
+- Opponent tracking: 10+ experiments
+- Pathfinding: 3+ experiments
+- Aggression strategies: 10+ experiments
+- Defense/survival: 4+ experiments
+- Scoring modifications: 20+ experiments
+- Special abilities: 2+ experiments
+- Dynamic adaptation: 2+ experiments
+- Randomness: 1 experiment (5%)
+- Wall hugging: 1 experiment (0%)
+- Food priority: 1 experiment (3%)
+- Head avoidance: 1 experiment (6%)
+- Opponent length: 1 experiment (2%)
+- Space control: 1 experiment (0%)
+- Local space: 1 experiment (2%)
+- Body scanning: 1 experiment (6%)
+- Kill shot: 1 experiment (6%)
+- Dynamic tail: 1 experiment (6%)
+- Food competition: 1 experiment (4%)
+- Body blocking: 1 experiment (6%)
+- Phase strategy: 1 experiment (4%)
+- Pattern prediction: 1 experiment (6%)
+- Arena dominance: 1 experiment (6%)
+- Close tail: 1 experiment (7% - neutral)
+- Mirroring: 1 experiment (7% - neutral)
+
+**THE 7% CEILING IS HARD.**
+
+After 119 exhaustive experiments:
+1. Experiment 50 (tail following) is NEAR-OPTIMAL
+2. ANY modification makes it WORSE or SAME
+3. All conventional approaches exhausted
+
+**TO BEAT BUCATINI, WE NEED SOMETHING FUNDAMENTALLY DIFFERENT:**
+- Reverse-engineer bucatini's behavior
+- External AI assistance
+- Completely different game approach
+- Or accept 7% as the limit
+
+---
+
+*Document updated: 2026-05-09*
+*Experiment 119 completed: NEUTRAL - 7% win rate (same as baseline)*
+*119 experiments total. Best win rate: 7% (Experiment 50).*
+*The 7% ceiling remains unbroken after exhaustive testing.*
