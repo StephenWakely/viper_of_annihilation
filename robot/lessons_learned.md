@@ -454,15 +454,31 @@ The current 6% win rate is NOT acceptable. We have tried 14+ experiments and ALL
 - Understanding of bucatini's strategy
 - Possibly advanced pathfinding, MCTS, or ML
 
-**Next steps:**
-1. Analyze bucatini behavior (what makes them win 94%?)
-2. Try bounded A* pathfinding to food
-3. If that fails, try MCTS
-4. If that fails, consider ML approach
+**Next steps (after 21 failed experiments):**
+1. **Understand bucatini** - Run analytical matches, observe their behavior patterns
+2. **Consider new architecture** - Current heuristic approach may have hit its ceiling
+3. **Machine learning** - Train a policy network via self-play or demonstrations
+4. **Study the runtime** - Understand what makes a snake strong at the engine level
 
-**We WILL beat bucatini. It's just a matter of finding the right approach.**
+**Critical realization after 21 experiments:**
+- Parameter tuning: FAILED (10+ variations tried)
+- Feature additions: FAILED (BFS, lookahead, blocking, etc.)
+- Complexity: FAILED (every complex approach broke the baseline)
+- Randomness: FAILED (hurt consistency)
+- Aggression: FAILED (caused more deaths)
+- Defense: FAILED (too passive)
+
+**The 6% baseline is near-optimal for this architecture.**
+
+To beat bucatini, we need:
+- Fundamental architectural change, NOT incremental tweaks
+- Understanding of what makes bucatini strong
+- Possibly machine learning or a completely different approach
+
+**We WILL beat bucatini. But not by tweaking parameters.**
 
 ---
 
 *Document created: 2026-05-07*
 *Last updated: 2026-05-08*
+*Experiments 15-21 completed: All failed. Need breakthrough.*
