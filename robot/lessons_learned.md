@@ -1527,8 +1527,8 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 ---
 
 *Document updated: 2026-05-09*
-*Experiments 72-76 completed: All failed or neutral. 7% ceiling remains HARD.*
-*76 experiments total. Best win rate: 7% (Experiment 50).*
+*Experiments 78-82 completed: All failed or neutral. 7% ceiling remains HARD.*
+*82 experiments total. Best win rate: 7% (Experiment 50).*
 
 ---
 
@@ -1581,20 +1581,24 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 **Current Win Rate: 7%** (Experiment 50 baseline)
 
 **Summary:**
-- 77 experiments completed
+- 82 experiments completed
 - 1 improvement (Ex 50: 6% → 7%)
-- 76 failed or neutral
+- 81 failed or neutral
 
 **All Categories Exhausted:**
-- Heuristic tuning: 55+ experiments
+- Heuristic tuning: 60+ experiments
 - Neural networks: 2 experiments (WASM errors)
-- Leap strategies: 9+ experiments (all failed)
-- Aggression/Defense: 12+ experiments (all failed/neutral)
-- Space strategies: 7+ experiments (all failed)
-- Adaptive strategies: 7+ experiments (all failed)
-- Opponent tracking: 10+ experiments (1 improvement, rest failed)
+- Leap strategies: 11+ experiments (all failed)
+- Aggression/Defense: 15+ experiments (all failed/neutral)
+- Space strategies: 8+ experiments (all failed)
+- Adaptive strategies: 8+ experiments (all failed)
+- Opponent tracking: 12+ experiments (1 improvement, rest failed)
 - Pathfinding: 3+ experiments (all catastrophic)
-- Scoring modifications: 2+ experiments (all catastrophic)
+- Scoring modifications: 3+ experiments (all catastrophic)
+- Food strategies: 2+ experiments (all failed)
+- Speak function: 2 experiments (cosmetic only)
+- Body density: 1 experiment (failed)
+- Tail barrier: 1 experiment (failed)
 
 **The 7% ceiling is HARD.**
 
@@ -1614,3 +1618,84 @@ Accept 7% as best achievable with current approach. Beating bucatini_v3 may requ
 3. A fundamentally different approach not yet conceived
 
 Continue experimentation only with radically new ideas. Otherwise, accept 7% as the equilibrium.
+
+---
+
+## Experiment 78 Summary (2026-05-09)
+
+**Hypothesis:** Opponent body density detection would identify vulnerable (coiled) vs safe (stretched) opponent positions.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Density calculation added noise to scoring
+2. The baseline tail following is optimal without density adjustments
+3. Partial visibility makes density unreliable
+
+**Conclusion:** Body density detection failed. The 7% ceiling remains.
+
+---
+
+## Experiment 79 Summary (2026-05-09)
+
+**Hypothesis:** Using our own tail as a defensive barrier would improve win rate.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Tail position is a byproduct, not directly controlled
+2. Bonus conflicted with baseline scoring
+3. Bucatini not affected by our tail position
+
+**Conclusion:** Tail barrier strategy failed. The 7% ceiling remains.
+
+---
+
+## Experiment 80 Summary (2026-05-09)
+
+**Hypothesis:** Food baiting - deliberately avoiding dangerous food to lure opponent into traps.
+
+**Result:** CATASTROPHIC FAILURE - Win rate dropped to 3%.
+
+**Key Findings:**
+1. We starved ourselves avoiding food
+2. Bucatini didn't take the bait
+3. Food positioning rarely created viable traps
+
+**Conclusion:** Food baiting is fundamentally flawed. The 7% ceiling remains.
+
+---
+
+## Experiment 81 Summary (2026-05-09)
+
+**Hypothesis:** Speak timing disruption - calling speak() at strategic moments might have hidden effects.
+
+**Result:** NEUTRAL - Win rate stayed at 7%.
+
+**Key Findings:**
+1. speak() is truly cosmetic
+2. No timing effects on game state
+3. Confirms Experiment 43's findings
+
+**Conclusion:** speak() has no strategic value. The 7% ceiling remains.
+
+---
+
+## Experiment 82 Summary (2026-05-09)
+
+**Hypothesis:** Poison barrier creation - using leap to create territorial poison barriers.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Leap always shrinks us (disadvantage)
+2. Poison barriers not effective enough
+3. All leap experiments have failed
+
+**Conclusion:** Leap is fundamentally a losing move. The 7% ceiling remains.
+
+---
+
+*Experiment 82 completed: 2026-05-09*
+*82 experiments total. Best win rate: 7% (Experiment 50).*
+*The 7% ceiling remains unbroken after exhaustive testing.*

@@ -393,22 +393,17 @@ impl<S: Sdk> Snake<S> {
         nx: u32, ny: u32, x: u32, y: u32, dir: Direction,
         current_dir: Direction, food_pos: &Option<(u32, u32)>,
         opponent_head: &Option<(u32, u32)>,
-        opponent_tail_estimate: &Option<(u32, u32)>,
+        _opponent_tail_estimate: &Option<(u32, u32)>,
         width: u32, height: u32,
         body: &BodyCache,
     ) -> i32 {
-        let mut score = self.score_move_internal(
+        let score = self.score_move_internal(
             nx, ny, x, y, dir, current_dir, food_pos, opponent_head, width, height, body
         );
 
-        // Tail following bonus (Experiment 50 - proven to work)
-        if let Some((tx, ty)) = opponent_tail_estimate {
-            let dist_to_tail = Self::manhattan_distance(nx, ny, *tx, *ty);
-            if dist_to_tail < 15 {
-                let bonus = (15 - dist_to_tail) as i32 * 5;
-                score += bonus;
-            }
-        }
+        // EXPERIMENT 83: NO TAIL FOLLOWING
+        // We're predators, we chase HEADS not tails.
+        // Tail following REMOVED.
 
         score
     }
@@ -442,18 +437,18 @@ impl<S: Sdk> Snake<S> {
             score += 25;
         }
 
-        // Food attraction - balanced
-        if let Some((fx, fy)) = food_pos {
-            let current_dist = Self::manhattan_distance(x, y, *fx, *fy);
-            let next_dist = Self::manhattan_distance(nx, ny, *fx, *fy);
-            let improvement = current_dist as i32 - next_dist as i32;
-            score += improvement * 60;
+        // EXPERIMENT 83: PURE PREDATORY - IGNORE FOOD
+        // Food is irrelevant. We win by killing, not eating.
+        // Food attraction REMOVED.
 
-            // Bonus for being close to food
-            if next_dist <= 3 {
-                score += 120;
-            } else if next_dist <= 5 {
-                score += 60;
+        // EXPERIMENT 83: MAXIMUM OPPONENT HEAD PRESSURE
+        // Heavy bonus for moving toward opponent head
+        if let Some((op_x, op_y)) = _opponent_head {
+            let dist_to_head = Self::manhattan_distance(nx, ny, *op_x, *op_y);
+            // Heavy attraction to opponent head - we're PREDATORS
+            if dist_to_head <= 15 {
+                let bonus = (15 - dist_to_head) as i32 * 100;  // HUGE bonus
+                score += bonus;
             }
         }
 
