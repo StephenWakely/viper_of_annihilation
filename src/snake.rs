@@ -410,6 +410,34 @@ impl<S: Sdk> Snake<S> {
             }
         }
 
+        // EXPERIMENT 79: Tail Barrier Strategy
+        // Bonus for moves that use our tail as a defensive barrier
+        if let Some(our_tail) = body.tail() {
+            // Check if opponent is close
+            if let Some((op_x, op_y)) = opponent_head {
+                let dist_to_opponent = Self::manhattan_distance(nx, ny, *op_x, *op_y);
+                
+                if dist_to_opponent <= 10 {
+                    // Opponent is close - use tail as barrier
+                    // Bonus if our tail is BETWEEN us and opponent
+                    let dist_tail_to_opponent = Self::manhattan_distance(our_tail.0, our_tail.1, *op_x, *op_y);
+                    let dist_us_to_tail = Self::manhattan_distance(nx, ny, our_tail.0, our_tail.1);
+                    
+                    // If tail is closer to opponent than we are, it's acting as a barrier
+                    if dist_tail_to_opponent < dist_to_opponent {
+                        // Small bonus for having tail as barrier
+                        score += 15;
+                    }
+                    
+                    // Bonus for keeping tail in open space (not trapped)
+                    if dist_us_to_tail > 5 {
+                        // Tail is far enough - we have room to maneuver
+                        score += 10;
+                    }
+                }
+            }
+        }
+
         score
     }
 
