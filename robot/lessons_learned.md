@@ -31,6 +31,8 @@
 | 72 | Leap Escape & Gap Closure | 6% | ❌ Failed |
 | 73 | Head-to-Head Aggression | 7% | ❌ No Improvement |
 | 74 | Space Manipulation | 6% | ❌ Failed |
+| 75 | Center-Bound Initial Direction | 6% | ❌ Failed |
+| 76 | Opponent Speed Tracking | 6% | ❌ Failed |
 | 36 | Phase-Based Adaptive Strategy | 3% | ❌ Failed |
 | 37 | Controlled Chaos (Randomness) | 0% | ❌ Catastrophic |
 | 37b | Split-and-Harass | 5% | ❌ Failed |
@@ -1524,5 +1526,44 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 ---
 
 *Document updated: 2026-05-09*
-*Experiments 72-74 completed: All failed or neutral. 7% ceiling remains HARD.*
-*74 experiments total. Best win rate: 7% (Experiment 50).*
+*Experiments 72-76 completed: All failed or neutral. 7% ceiling remains HARD.*
+*76 experiments total. Best win rate: 7% (Experiment 50).*
+
+---
+
+## Experiment 76 Summary (2026-05-09)
+
+**Hypothesis:** Track opponent direction change rate and adjust aggression accordingly.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. **Direction streak doesn't correlate with vulnerability**: Bucatini changes direction frequently even when not trapped
+2. **Tracking is unreliable**: We can't reliably track opponent direction (only see them when close)
+3. **Weight changes disrupt baseline**: Adaptive weights break Experiment 50's balance
+
+**Conclusion:** Bucatini's direction changes don't signal vulnerability. Simple tail following is superior.
+
+---
+
+## FINAL STATUS: 76 EXPERIMENTS
+
+**Current Win Rate: 7%** (Experiment 50 baseline)
+
+**Summary:**
+- 76 experiments completed
+- 1 improvement (Ex 50: 6% → 7%)
+- 75 failed or neutral
+
+**All Categories Exhausted:**
+- Heuristic tuning: 52+ experiments
+- Neural networks: 2 experiments (WASM errors)
+- Leap strategies: 8+ experiments (all failed)
+- Aggression/Defense: 10+ experiments (all failed/neutral)
+- Space strategies: 6+ experiments (all failed)
+- Adaptive strategies: 6+ experiments (all failed)
+- Opponent tracking: 7+ experiments (1 improvement, rest failed)
+
+**The 7% ceiling is HARD.**
+
+**Recommendation:** Accept 7% as best achievable with current approach. Consider fundamentally different techniques or external assistance.
