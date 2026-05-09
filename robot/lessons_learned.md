@@ -11,10 +11,10 @@
 - Survival: 200-300+ ticks
 - Wall Collisions: ~0% (fixed with wall-first architecture)
 
-**Status:** 51 experiments completed. Experiment 51 tested tail following optimizations - NO IMPROVEMENT.
+**Status:** 60 experiments completed. Experiments 52-60 tested various creative strategies - ALL FAILED to break 7% ceiling.
 
-**After 51 experiments:**
-- 50+ heuristic modifications: 49 failed/neutral, 2 improvements (Ex 50: 7%, Ex 51: tested variations)
+**After 60 experiments:**
+- 59+ heuristic modifications: 57 failed/neutral, 2 improvements (Ex 50: 7%, Ex 59: neutral at 7%), 1 neural network attempt failed with WASM runtime errors
 - 2 neural network attempts: Both failed with WASM runtime errors
 - 1 comprehensive analysis: No exploitable weaknesses found
 
@@ -45,6 +45,15 @@
 | 49 | Adaptive Leap | 4% | ❌ Failed |
 | 50 | Opponent Tail Following | 7% | ✅ IMPROVEMENT |
 | 51 | Tail Following Optimization | 7% | ❌ No Improvement |
+| 52 | Tick-Count Adaptive Strategy | 4% | ❌ Failed |
+| 53 | Opponent Body Pressure (Herding) | 7% | ❌ No Improvement |
+| 54 | Leap Trap Strategy | 6% | ❌ Failed |
+| 55 | Opponent Side Pressure | 6% | ❌ Failed |
+| 56 | Length-Based Strategy | 5% | ❌ Failed |
+| 57 | Predictive Tail Following | 6% | ❌ Failed |
+| 58 | Distance Keeper | 6% | ❌ Failed |
+| 59 | Tail Chaser (Aggressive) | 7% | ❌ No Improvement |
+| 60 | Corner Push Strategy | 6% | ❌ Failed |
 | 2 | Opponent head chasing | 6% | ❌ No change |
 | 3 | Defensive head avoidance | 6% | ❌ No change |
 | 4 | Opponent movement prediction | 6% | ❌ No change |
@@ -1166,3 +1175,172 @@ To beat bucatini, we need:
 3. Possibly external assistance or reverse engineering
 
 **Recommendation:** Pause experimentation and analyze bucatini behavior more deeply, or try a completely different strategy class.
+
+---
+
+## Experiment 52 Summary (2026-05-09)
+
+**Hypothesis:** Tick-count based phase adaptation (early/mid/late game) would improve win rate.
+
+**Result:** FAILED - Win rate dropped to 4%.
+
+**Key Findings:**
+1. Phase transitions disrupted the balanced baseline
+2. Early aggression caused more deaths
+3. Late-game defensive play was too late
+4. Tick thresholds (100/300) may not match actual game phases
+
+**Conclusion:** Tick-count adaptive strategy FAILED. The carefully tuned baseline weights are near-optimal.
+
+---
+
+## Experiment 53 Summary (2026-05-09)
+
+**Hypothesis:** Pressure toward opponent's nearest body segment (herding) would improve win rate.
+
+**Result:** NO IMPROVEMENT - Win rate remained at 7%.
+
+**Key Findings:**
+1. Herding pressure didn't provide additional benefit over tail following
+2. The baseline tail following already provides optimal engagement
+3. Adding pressure didn't force opponent into worse positions
+
+**Conclusion:** Herding strategy provided no improvement. The 7% ceiling remains.
+
+---
+
+## Experiment 54 Summary (2026-05-09)
+
+**Hypothesis:** Strategic leap to create poison barriers near opponent would improve win rate.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Leap opportunities were rare
+2. Leap consumed length (shrank us)
+3. Poison barriers didn't significantly constrain opponent
+4. Leap timing was suboptimal
+
+**Conclusion:** Leap trap strategy FAILED. Similar to Experiment 33's failure.
+
+---
+
+## Experiment 55 Summary (2026-05-09)
+
+**Hypothesis:** Staying on opposite side of arena from opponent would minimize head-to-head collisions.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Side pressure conflicted with food seeking
+2. Bucatini doesn't get trapped by side positioning
+3. The bonus wasn't strong enough to override baseline scoring
+
+**Conclusion:** Opponent side pressure FAILED.
+
+---
+
+## Experiment 56 Summary (2026-05-09)
+
+**Hypothesis:** Length-based adaptation (short=aggressive, long=defensive) would improve win rate.
+
+**Result:** FAILED - Win rate dropped to 5%.
+
+**Key Findings:**
+1. Length-based weight changes disrupted baseline balance
+2. Aggressive early play caused more deaths
+3. Defensive late play came too late
+
+**Conclusion:** Length-based strategy FAILED. Similar to Experiment 52's failure.
+
+---
+
+## Experiment 57 Summary (2026-05-09)
+
+**Hypothesis:** Predictive tail following (predicting where tail will be next tick) would improve win rate.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Prediction was inaccurate (opponent may eat food, changing tail behavior)
+2. Added complexity without benefit
+3. Simple current-tail following (Ex 50) was better
+
+**Conclusion:** Predictive tail following FAILED. Simplicity wins.
+
+---
+
+## Experiment 58 Summary (2026-05-09)
+
+**Hypothesis:** Distance keeper (penalizing getting too close to opponent) would complement tail following.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Distance penalties conflicted with tail following bonus
+2. The combination created suboptimal decisions
+3. Baseline already handles distance adequately
+
+**Conclusion:** Distance keeper FAILED. The baseline is already optimal.
+
+---
+
+## Experiment 59 Summary (2026-05-09)
+
+**Hypothesis:** More aggressive tail chasing (higher weight, larger range) would improve win rate.
+
+**Result:** NO IMPROVEMENT - Win rate remained at 7%.
+
+**Key Findings:**
+1. Increased weight (8 vs 5) made no difference
+2. Increased range (20 vs 15) made no difference
+3. The baseline parameters are near-optimal
+
+**Conclusion:** Aggressive tail chasing provided no improvement. The 7% ceiling is HARD.
+
+---
+
+## Experiment 60 Summary (2026-05-09)
+
+**Hypothesis:** Corner push strategy (positioning to push opponent toward corners) would improve win rate.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Corner positioning conflicted with food seeking
+2. Bucatini doesn't get trapped in corners easily
+3. The bonus wasn't strong enough to override baseline
+
+**Conclusion:** Corner push strategy FAILED.
+
+---
+
+## FINAL STATUS: 60 EXPERIMENTS
+
+**Current Win Rate: 7%** (Experiment 50 baseline)
+
+**Summary of Experiments 52-60:**
+- 8 experiments FAILED (reduced win rate)
+- 2 experiments NEUTRAL (no improvement, stayed at 7%)
+- 0 experiments SUCCESSFUL (improved beyond 7%)
+
+**What We've Learned:**
+1. The 7% ceiling is EXTREMELY HARD to break
+2. Experiment 50's simple tail following is near-optimal
+3. Any substantial change to baseline weights causes regression
+4. Complexity (prediction, phases, adaptive logic) consistently fails
+5. Aggressive variants cause more deaths
+6. Defensive variants cause starvation
+7. Position-based strategies (side, corner) don't work
+
+**The 7% ceiling appears to be the HARD LIMIT for implementable strategies within WASM constraints.**
+
+**Recommendation:** 
+- Accept 7% as the best achievable with current approach
+- Consider fundamentally different approaches (reverse engineering bucatini, external assistance)
+- Or continue experimentation with radically new ideas
+
+---
+
+*Document updated: 2026-05-09*
+*Experiments 52-60 completed: All failed or neutral. 7% ceiling remains HARD.*
