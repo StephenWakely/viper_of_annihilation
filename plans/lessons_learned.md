@@ -150,3 +150,62 @@ To beat bucatini, we need something FUNDAMENTALLY DIFFERENT:
 *95 experiments total. Best win rate: 7% (Experiment 50).*
 *The 7% ceiling remains unbroken after exhaustive testing.*
 *We MUST find a fundamentally different approach to beat bucatini.*
+
+## Experiment 99 Summary (2026-05-09)
+
+**Hypothesis:** Leap only when opponent is trapped would create kill opportunities.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. Even "safe" leap conditions are harmful
+2. Leap reduces our length (more vulnerable)
+3. bucatini is good at finding escape routes
+4. Leap is FUNDAMENTALLY a losing move
+
+**Conclusion:** Leap should NOT be used, even in "perfect" conditions.
+
+---
+
+## FINAL SUMMARY: 99 EXPERIMENTS
+
+**Current Win Rate: 7%** (Experiment 50 - Opponent Tail Following)
+
+**Summary:**
+- 99 experiments completed
+- 1 improvement found (Experiment 50: 6% → 7%)
+- 97 experiments failed or were neutral
+- 1 experiment neutral (Experiment 88: bug fix)
+
+**ALL CATEGORIES EXHAUSTED:**
+- Heuristic tuning: 50+ experiments
+- Neural networks: 2 experiments
+- Leap strategies: 12+ experiments (ALL failed)
+- Position-based strategies: 10+ experiments
+- Adaptive/phase strategies: 6+ experiments
+- Opponent tracking: 10+ experiments
+- Pathfinding: 3+ experiments
+- Aggression strategies: 10+ experiments
+- Defense/survival: 4+ experiments
+- Scoring modifications: 20+ experiments
+- Special abilities: 2+ experiments (ALL failed)
+
+**CONCLUSION: THE 7% CEILING IS HARD.**
+
+After 99 exhaustive experiments:
+1. Experiment 50 (tail following) is NEAR-OPTIMAL
+2. ANY modification makes it WORSE
+3. All conventional approaches exhausted
+
+**TO BEAT BUCATINI, WE NEED SOMETHING FUNDAMENTALLY DIFFERENT:**
+- Reverse-engineer bucatini's behavior
+- External AI assistance
+- Completely different game approach
+- Or accept 7% as the limit
+
+---
+
+*Document updated: 2026-05-09*
+*Experiment 99 completed: FAILED - 6% win rate*
+*99 experiments total. Best win rate: 7% (Experiment 50).*
+*The 7% ceiling remains unbroken after exhaustive testing.*
