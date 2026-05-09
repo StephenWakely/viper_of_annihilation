@@ -392,3 +392,70 @@ After 108 exhaustive experiments:
 *Experiment 108 completed: FAILED - 6% win rate*
 *108 experiments total. Best win rate: 7% (Experiment 50).*
 *The 7% ceiling remains unbroken after exhaustive testing.*
+
+## Experiment 111 Summary (2026-05-09)
+
+**Hypothesis:** Tail following range of 15 cells might not be optimal.
+
+**Result:** NEUTRAL - Win rate stayed at 7% for both range 10 and range 20.
+
+**Key Findings:**
+1. The tail following range does NOT matter
+2. The baseline is robust to small changes
+3. Fine-tuning doesn't help
+
+**Conclusion:** The baseline tail following is optimal. Range tuning doesn't break the 7% ceiling.
+
+---
+
+## FINAL SUMMARY: 111 EXPERIMENTS
+
+**Current Win Rate: 7%** (Experiment 50 - Opponent Tail Following)
+
+**Summary:**
+- 111 experiments completed
+- 1 improvement found (Experiment 50: 6% → 7%)
+- 109 experiments failed or were neutral
+- 1 experiment neutral (Experiment 88: bug fix)
+
+**ALL CATEGORIES EXHAUSTED:**
+- Heuristic tuning: 50+ experiments
+- Neural networks: 2 experiments
+- Leap strategies: 12+ experiments (ALL failed)
+- Position-based strategies: 10+ experiments
+- Adaptive/phase strategies: 8+ experiments
+- Opponent tracking: 10+ experiments
+- Pathfinding: 3+ experiments
+- Aggression strategies: 10+ experiments
+- Defense/survival: 4+ experiments
+- Scoring modifications: 20+ experiments
+- Special abilities: 2+ experiments
+- Dynamic adaptation: 2+ experiments
+- Randomness: 1 experiment (5%)
+- Wall hugging: 1 experiment (0%)
+- Food priority: 1 experiment (3%)
+- Head avoidance: 1 experiment (6%)
+- Opponent length: 1 experiment (2%)
+- Corner avoidance: 1 experiment (3%)
+- Tail weight tuning: 2 experiments (7%)
+- Tail range tuning: 1 experiment (7%)
+
+**THE 7% CEILING IS HARD.**
+
+After 111 exhaustive experiments:
+1. Experiment 50 (tail following) is NEAR-OPTIMAL
+2. ANY modification makes it WORSE or stays at 7%
+3. All conventional approaches exhausted
+
+**TO BEAT BUCATINI, WE NEED SOMETHING FUNDAMENTALLY DIFFERENT:**
+- Reverse-engineer bucatini's behavior
+- External AI assistance
+- Completely different game approach
+- Or accept 7% as the limit
+
+---
+
+*Document updated: 2026-05-09*
+*Experiment 111 completed: NEUTRAL - 7% win rate*
+*111 experiments total. Best win rate: 7% (Experiment 50).*
+*The 7% ceiling remains unbroken after exhaustive testing.*
