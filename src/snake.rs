@@ -79,19 +79,22 @@ impl BodyCache {
 /// Main snake game logic
 pub struct Snake<S: Sdk> {
     sdk: S,
+    last_leap_tick: u32,  // Track when we last leaped (for cooldown)
 }
 
 impl<S: Sdk> Snake<S> {
     pub fn new(sdk: S) -> Self {
-        Self { sdk }
+        Self { sdk, last_leap_tick: 0 }
     }
 
     pub fn run(&mut self) {
         let (width, height) = self.sdk.get_arena_size();
         let mut current_direction: Option<Direction> = None;
         let mut body = BodyCache::new();
+        let mut tick_count: u32 = 0;
 
         loop {
+            tick_count += 1;
             let (x, y) = self.sdk.get_current_pos();
             let _our_id = self.sdk.get_id();
 
@@ -279,6 +282,28 @@ impl<S: Sdk> Snake<S> {
 
             // Compute new head position
             let new_head = Self::next_pos(x, y, final_direction);
+
+            // EXPERIMENT 82: Poison Barrier Creation
+            // Leap to create poison barriers when conditions are right
+            let can_leap = tick_count.saturating_sub(self.last_leap_tick) >= 2;
+            
+            if can_leap && self.sdk.get_length() >= 10 {
+                // Check if opponent is close
+                if let Some((op_x, op_y)) = opponent_head {
+                    let dist_to_opponent = Self::manhattan_distance(x, y, op_x, op_y);
+                    
+                    if dist_to_opponent <= 8 {
+                        // Opponent is close - check if leap is safe
+                        let open_neighbors = self.count_open_neighbors(x, y, width, height, &body);
+                        
+                        if open_neighbors >= 3 {
+                            // Safe to leap - do it to create poison barrier
+                            self.sdk.leap();
+                            self.last_leap_tick = tick_count;
+                        }
+                    }
+                }
+            }
 
             self.sdk.move_snake();
 
