@@ -1262,3 +1262,84 @@ After 121 exhaustive experiments:
 *Experiment 121 completed: NEUTRAL - 7% win rate (same as baseline)*
 *121 experiments total. Best win rate: 7% (Experiment 50).*
 *The 7% ceiling remains unbroken after exhaustive testing.*
+
+## Experiments 122-125 Summary (2026-05-09)
+
+**Hypothesis:** Trying 4 fundamentally different approaches to break the 7% ceiling.
+
+**Results:**
+- Experiment 122 (Aggressive Food Competition): FAILED - 6%
+- Experiment 123 (Corner Trapping): FAILED - 6%
+- Experiment 124 (Pressure Strategy): FAILED - 6%
+- Experiment 125 (Minimal Tail Following): FAILED - 5%
+
+**Conclusion:** ALL approaches fail. The 7% ceiling is HARD.
+
+---
+
+## FINAL SUMMARY: 125 EXPERIMENTS
+
+**Current Win Rate: 7%** (Experiment 50 - Opponent Tail Following)
+
+**Summary:**
+- 125 experiments completed
+- 1 improvement found (Experiment 50: 6% → 7%)
+- 121 experiments failed
+- 3 experiments neutral (Experiment 88 bug fix, Experiment 118, Experiment 119, Experiment 121)
+
+**ALL CATEGORIES EXHAUSTED:**
+- Heuristic tuning: 50+ experiments
+- Neural networks: 2 experiments
+- Leap strategies: 12+ experiments (ALL failed)
+- Position-based strategies: 10+ experiments
+- Adaptive/phase strategies: 8+ experiments
+- Opponent tracking: 10+ experiments
+- Pathfinding: 3+ experiments
+- Aggression strategies: 10+ experiments
+- Defense/survival: 4+ experiments
+- Scoring modifications: 20+ experiments
+- Special abilities: 2+ experiments
+- Dynamic adaptation: 2+ experiments
+- Randomness: 1 experiment (5%)
+- Wall hugging: 1 experiment (0%)
+- Food priority: 1 experiment (3%)
+- Head avoidance: 1 experiment (6%)
+- Opponent length: 1 experiment (2%)
+- Space control: 1 experiment (0%)
+- Local space: 1 experiment (2%)
+- Body scanning: 1 experiment (6%)
+- Kill shot: 1 experiment (6%)
+- Dynamic tail: 1 experiment (6%)
+- Food competition: 1 experiment (4%)
+- Body blocking: 1 experiment (6%)
+- Phase strategy: 1 experiment (4%)
+- Pattern prediction: 1 experiment (6%)
+- Arena dominance: 1 experiment (6%)
+- Close tail: 1 experiment (7% - neutral)
+- Mirroring: 1 experiment (7% - neutral)
+- Predator: 1 experiment (6%)
+- Simple survival: 1 experiment (7% - neutral)
+- Aggressive food: 1 experiment (6%)
+- Corner trapping: 1 experiment (6%)
+- Pressure: 1 experiment (6%)
+- Minimal tail: 1 experiment (5%)
+
+**THE 7% CEILING IS HARD.**
+
+After 125 exhaustive experiments:
+1. Experiment 50 (tail following) is NEAR-OPTIMAL
+2. ANY modification makes it WORSE or SAME
+3. All conventional approaches exhausted
+
+**TO BEAT BUCATINI, WE NEED SOMETHING FUNDAMENTALLY DIFFERENT:**
+- Reverse-engineer bucatini's behavior (need source code)
+- External AI assistance (machine learning outside WASM)
+- Completely different game approach
+- Or accept 7% as the limit
+
+---
+
+*Document updated: 2026-05-09*
+*Experiments 122-125 completed: ALL FAILED*
+*125 experiments total. Best win rate: 7% (Experiment 50).*
+*The 7% ceiling remains unbroken after exhaustive testing.*
