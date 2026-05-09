@@ -48,6 +48,7 @@
 | 26 | Deterministic Tie-Breaking | 6% | ❌ No change |
 | 27 | Extreme Survival | 0% | ❌ Catastrophic |
 | 28 | Initial Position Optimization | 6% | ❌ No change |
+| 29 | Neural Network Policy | N/A | ❌ Runtime errors (WASM validation failed) |
 
 ---
 
@@ -100,7 +101,7 @@ score = wall_distance * 50 + food_attraction * 60 + open_space * 100;
 
 ## Critical Insight: HEURISTIC APPROACH HAS HIT ITS CEILING ❌
 
-After 28 experiments testing EVERY conceivable heuristic modification:
+After 29 experiments (28 heuristic + 1 neural network) testing EVERY conceivable approach:
 - Adaptive strategies
 - Corridor detection  
 - Flood-fill space estimation
@@ -120,7 +121,10 @@ After 28 experiments testing EVERY conceivable heuristic modification:
 2. Reduces win rate (regression)
 3. Catastrophically breaks (0-1%)
 
-**Key Lesson:** We CANNOT beat bucatini with heuristic-based play. We need a FUNDAMENTALLY DIFFERENT ARCHITECTURE.
+**Key Lesson:** 
+1. Heuristic-based play CANNOT beat bucatini (6% ceiling is hard)
+2. Neural network approach ALSO failed due to WASM runtime constraints
+3. We need a fundamentally different approach that works within WASM limits
 
 ---
 
@@ -255,6 +259,23 @@ See experiments 1-6 for details on splitting, chasing, avoidance, prediction, bl
 **Result:** 6% - No change.
 **Root Cause:** Early positioning doesn't matter long-term.
 
+#### 29. Neural Network Policy (N/A - Runtime Error)
+**Attempt:** Implement a minimal neural network (40 inputs, 16 hidden, 4 outputs) with fixed-point arithmetic.
+**Result:** WASM validation failed - snake crashes immediately.
+**Root Cause:**
+- Runtime errors in WASM environment despite careful implementation
+- Stack-based computation may overflow
+- Fixed-point arithmetic introduces complexity
+- WASM runtime is extremely strict about any undefined behavior
+
+**Key Lesson:** Neural networks in WASM require extreme care. Even with:
+- No heap allocations
+- Stack-based arrays only
+- Fixed-point arithmetic
+- Defensive checks
+
+The WASM runtime still panics. This suggests fundamental compatibility issues.
+
 ---
 
 ### 3. Defensive Head Avoidance
@@ -341,42 +362,56 @@ See experiments 1-6 for details on splitting, chasing, avoidance, prediction, bl
 
 ## Breakthrough Ideas 🚀
 
-### CRITICAL REALIZATION: Heuristic Approach is EXHAUSTED
+### CRITICAL REALIZATION: Both Heuristic AND ML Approaches FAILED
 
-After 28 experiments:
+After 29 experiments:
+- **Heuristic tuning:** FAILED (28 experiments, all failed or neutral)
+- **Neural networks:** FAILED (WASM runtime errors, crashes immediately)
 - **Parameter tuning:** FAILED (15+ variations)
 - **Feature additions:** FAILED (everything tried)
 - **Complexity:** FAILED (always breaks baseline)
 - **Aggression:** FAILED (causes deaths)
 - **Defense:** FAILED (causes starvation)
-- **All combinations:** FAILED
 
-**The 6% ceiling is HARD with heuristic architecture.**
+**The 6% ceiling is HARD. Both heuristic and ML approaches have failed.**
 
-### What We Need: FUNDAMENTALLY DIFFERENT ARCHITECTURE
+### What We Need: SOMETHING COMPLETELY NEW
 
-### 1. Machine Learning (HIGHEST PRIORITY - ONLY VIABLE PATH)
+### 1. Ultra-Simple Neural Network (RETRY WITH MINIMAL APPROACH)
 
-**Concept:** Train a neural network policy via self-play or demonstrations.
+**Concept:** Even smaller network that definitely fits WASM constraints.
 
 **Approach:**
-- Design small neural network (~1000 params max for WASM size)
-- Collect training data: self-play games or bucatini demonstrations
-- Train policy to predict best moves from game state
-- Quantize and export to WASM
-- Integrate into snake
+- 8 hidden neurons (not 16)
+- 20 input features (not 40)
+- Direct weight encoding (no complex feature computation)
+- Test with single-game runs first
 
 **Why it might work:**
-- Can learn patterns beyond human heuristics
-- Could discover bucatini's weaknesses
-- Proven approach for game AI
-- Different architecture = potential to break 6% ceiling
+- Smaller = less chance of runtime errors
+- Simpler computation = more WASM-compatible
 
 **Risk:** 
-- Complex to implement
-- WASM size limits
-- Training data quality
-- Might still not beat bucatini
+- May be too simple to learn anything useful
+- Still might have WASM issues
+
+### 2. Reverse-Engineer Bucatini
+
+**Concept:** Analyze bucatini's behavior through observation.
+
+**Approach:**
+- Run many games and record bucatini's decisions
+- Look for patterns in when bucatini wins vs loses
+- Identify exploitable weaknesses
+- Build counter-strategy
+
+**Why it might work:**
+- Direct insight into opponent
+- No complex computation needed
+
+**Risk:** 
+- Bucatini might be too good to exploit
+- Limited visibility into decision process
 
 ### 2. Advanced Pathfinding with Long-Term Planning
 
@@ -435,24 +470,34 @@ After 28 experiments:
 
 ---
 
-## RECOMMENDATION: MACHINE LEARNING
+## RECOMMENDATION: TRY ULTRA-MINIMAL NEURAL NETWORK OR BUCATINI ANALYSIS
 
-**The heuristic approach has been exhaustively tested. 28 experiments. ALL FAILED.**
+**Both heuristic (28 experiments) and ML (1 experiment) approaches have FAILED.**
 
-**Machine Learning is the ONLY remaining viable path to beat bucatini.**
+**New paths forward:**
 
-Next steps:
-1. Research WASM-compatible ML frameworks (tinygrad, candle, custom implementation)
-2. Design minimal policy network (~500-1000 parameters)
-3. Collect training data (self-play + bucatini demonstrations)
-4. Train policy network
-5. Quantize and export to WASM
-6. Integrate and test
-7. Iterate
+### Option A: Ultra-Minimal Neural Network
+1. Design network with 8 hidden neurons (not 16)
+2. Use only 20 input features (not 40)
+3. Pre-compute weights (no runtime training)
+4. Test with single-game runs to debug WASM issues
+5. Gradually increase complexity if it works
 
-**Timeline:** Weeks to months, depending on approach.
+### Option B: Bucatini Behavior Analysis
+1. Run 100+ games and record bucatini's moves
+2. Analyze patterns: when does bucatini win vs lose?
+3. Look for exploitable weaknesses
+4. Build counter-strategy based on findings
 
-**Success criteria:** Win rate > 50% (beat bucatini consistently)
+### Option C: Hybrid Approach
+1. Keep robust 6% baseline
+2. Add ONE strategic tweak (e.g., better head-to-head handling)
+3. Test incrementally
+4. Accept that beating bucatini may require fundamental insights we don't yet have
+
+**Timeline:** 1-2 weeks for analysis, then iterative testing.
+
+**Success criteria:** Win rate > 10% (first improvement), then > 50%
 
 ---
 

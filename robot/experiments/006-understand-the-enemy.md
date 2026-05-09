@@ -157,4 +157,6 @@ Next steps:
 ---
 
 *Experiment concluded: 2026-05-09*
-*Status: Heuristic approach exhausted. Need ML or new architecture.*
+*Status: Heuristic approach exhausted after 28 experiments.*
+*Result: NO IMPROVEMENT (remained at 6%)*
+*Next: Experiment 29 - Neural Network Policy (FAILED - WASM runtime errors)*
