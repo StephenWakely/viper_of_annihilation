@@ -175,6 +175,7 @@ impl<S: Sdk> Snake<S> {
             // Track opponent head and tail positions
             let mut opponent_head: Option<(u32, u32)> = None;
             let mut opponent_tail_estimate: Option<(u32, u32)> = None; // Furthest body segment from head
+            let mut opponent_body_segments: Vec<(u32, u32)> = Vec::new(); // For density calculation
 
             for dir in [Direction::North, Direction::South, Direction::East, Direction::West] {
                 // CRITICAL: Skip dangerous direction if we detected wall collision risk
@@ -209,6 +210,8 @@ impl<S: Sdk> Snake<S> {
                             if opponent_tail_estimate.is_none() {
                                 opponent_tail_estimate = Some((nx, ny));
                             }
+                            // Also track for density calculation
+                            opponent_body_segments.push((nx, ny));
                             continue;  // Opponent body - AVOID!
                         }
                     }
@@ -217,7 +220,7 @@ impl<S: Sdk> Snake<S> {
 
                 // Score this move
                 let score = self.score_move_with_tail_follow(
-                    nx, ny, x, y, dir, current_dir, &food_pos, &opponent_head, &opponent_tail_estimate, width, height, &body
+                    nx, ny, x, y, dir, current_dir, &food_pos, &opponent_head, &opponent_tail_estimate, &opponent_body_segments, width, height, &body
                 );
 
                 // Track best valid move
@@ -394,6 +397,7 @@ impl<S: Sdk> Snake<S> {
         current_dir: Direction, food_pos: &Option<(u32, u32)>,
         opponent_head: &Option<(u32, u32)>,
         opponent_tail_estimate: &Option<(u32, u32)>,
+        opponent_body_segments: &[(u32, u32)],
         width: u32, height: u32,
         body: &BodyCache,
     ) -> i32 {
@@ -407,6 +411,37 @@ impl<S: Sdk> Snake<S> {
             if dist_to_tail < 15 {
                 let bonus = (15 - dist_to_tail) as i32 * 5;
                 score += bonus;
+            }
+        }
+
+        // EXPERIMENT 78: Opponent Body Density Detection
+        // If opponent is "coiled" (high density), be more aggressive
+        if opponent_body_segments.len() >= 3 {
+            let density = self.calculate_opponent_density(opponent_body_segments);
+            
+            if density > 0.4 {
+                // Opponent is COILED - more aggressive
+                // Increase tail following weight
+                if let Some((tx, ty)) = opponent_tail_estimate {
+                    let dist_to_tail = Self::manhattan_distance(nx, ny, *tx, *ty);
+                    if dist_to_tail < 15 {
+                        let bonus = (15 - dist_to_tail) as i32 * 3; // Extra bonus
+                        score += bonus;
+                    }
+                }
+                // Bonus for moves that further restrict opponent
+                score += (density * 30.0) as i32;
+            } else if density < 0.2 {
+                // Opponent is STRETCHED - more conservative
+                // Reduce tail following aggression
+                // (just don't add extra bonus, baseline stays)
+                // Increase focus on our own safety
+                let dist_left = nx as i32;
+                let dist_right = width as i32 - 1 - nx as i32;
+                let dist_top = ny as i32;
+                let dist_bottom = height as i32 - 1 - ny as i32;
+                let min_wall_dist = dist_left.min(dist_right).min(dist_top).min(dist_bottom);
+                score += min_wall_dist * 20; // Extra safety bonus
             }
         }
 
@@ -521,5 +556,39 @@ impl<S: Sdk> Snake<S> {
         let dx = if x1 > x2 { x1 - x2 } else { x2 - x1 };
         let dy = if y1 > y2 { y1 - y2 } else { y2 - y1 };
         dx + dy
+    }
+
+    /// Calculate opponent body density
+    /// Density = number of segments / area of bounding box
+    /// Higher density = more coiled = more vulnerable
+    fn calculate_opponent_density(&self, segments: &[(u32, u32)]) -> f32 {
+        if segments.is_empty() {
+            return 0.0;
+        }
+
+        // Find bounding box
+        let mut min_x = u32::MAX;
+        let mut max_x = u32::MIN;
+        let mut min_y = u32::MAX;
+        let mut max_y = u32::MIN;
+
+        for &(x, y) in segments {
+            if x < min_x { min_x = x; }
+            if x > max_x { max_x = x; }
+            if y < min_y { min_y = y; }
+            if y > max_y { max_y = y; }
+        }
+
+        // Calculate area (add 1 to avoid division by zero)
+        let width = (max_x - min_x + 1) as f32;
+        let height = (max_y - min_y + 1) as f32;
+        let area = width * height;
+
+        // Density = segments / area
+        if area > 0.0 {
+            segments.len() as f32 / area
+        } else {
+            0.0
+        }
     }
 }
