@@ -57,12 +57,13 @@
 | 28 | Initial Position Optimization | 6% | ❌ No change |
 | 29 | Neural Network Policy | N/A | ❌ Runtime errors (WASM validation failed) |
 | 30 | Bucatini Analysis & Counter-Strategy | 6% | ❌ No improvement |
+| 31 | Dynamic Aggression (Relative Length) | 6% | ❌ No improvement |
 
 ---
 
 ## What Works ✅
 
-**ONLY THE BASELINE WORKS.** After 31 experiments, the original 6% heuristic is the ONLY approach that doesn't break.
+**ONLY THE BASELINE WORKS.** After 32 experiments, the original 6% heuristic is the ONLY approach that doesn't break.
 
 ### 1. Wall-First Priority Architecture
 **Pattern:** Check wall danger BEFORE any pathfinding.
@@ -310,6 +311,19 @@ The WASM runtime still panics. This suggests fundamental compatibility issues.
 
 **Root Cause:** Every modification either breaks the robust baseline or provides no meaningful improvement. The 6% ceiling is HARD.
 
+#### 31. Dynamic Aggression Based on Relative Length (6% - No Improvement)
+**Attempt:** Track opponent length and switch between aggressive/defensive strategies.
+**Sub-experiments:**
+- 31a: Aggressive head-to-head when longer (2% - catastrophic)
+- 31b: Defensive when shorter (4% - failed)
+- 31c: Conservative defensive (5% - failed)
+- 31d: Endgame space prioritization (6% - no change)
+- 31e: Risk-aware food collection (5% - failed)
+- 31f: Corral strategy (5% - failed)
+- 31g: Larger food scan radius (6% - no change)
+- 31h: Poison barrier via leap (5% - failed)
+**Result:** 6% - No improvement. Opponent length estimation is unreliable.
+
 ---
 
 ### 3. Defensive Head Avoidance
@@ -538,11 +552,13 @@ For every change:
 
 ## Critical Lesson: ALL APPROACHES ARE EXHAUSTED
 
-**31 experiments tried. ALL FAILED.**
+**32 experiments tried. ALL FAILED.**
 
 **Conclusion:** We CANNOT beat bucatini with ANY approach implementable within WASM constraints. The 6% win rate is the HARD CEILING.
 
 **Machine Learning also FAILED** - 2 attempts, both with WASM runtime errors.
+
+**Experiment 31 (Dynamic Aggression) also FAILED** - Opponent length estimation unreliable, head-to-head collisions rare.
 
 ---
 
@@ -586,4 +602,26 @@ The current 6% win rate IS the best achievable within WASM constraints. We have 
 
 *Document created: 2026-05-07*
 *Last updated: 2026-05-09*
-*Experiments 22-28 completed: All failed. Heuristic approach exhausted. Next: Machine Learning.*
+*Experiments 1-32 completed: All failed or neutral. 6% ceiling is HARD.*
+
+---
+
+## Experiment 31 Summary (2026-05-09)
+
+**Hypothesis:** Dynamic aggression based on relative opponent length would improve win rate.
+
+**Result:** FAILED - Win rate remained at 6%.
+
+**Key Finding:** Opponent length estimation is fundamentally unreliable. We only see visible body segments, which is a lower bound. This makes length-based strategy switching ineffective.
+
+**Sub-experiments tried:**
+1. Aggressive head-to-head when longer: 2% (catastrophic)
+2. Defensive when shorter: 4% (failed)
+3. Conservative defensive: 5% (failed)
+4. Endgame space prioritization: 6% (no change)
+5. Risk-aware food collection: 5% (failed)
+6. Corral strategy: 5% (failed)
+7. Larger food scan radius: 6% (no change)
+8. Poison barrier via leap: 5% (failed)
+
+**Conclusion:** After 32 experiments, the 6% win rate ceiling remains unbroken. The baseline heuristic approach is near-optimal for what can be implemented within WASM constraints.
