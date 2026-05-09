@@ -116,25 +116,25 @@ impl<S: Sdk> Snake<S> {
             // Check if we're moving toward a wall that's too close
             // This is the ACTUAL collision scenario - we're heading into a wall!
             let dist_in_current_dir = Self::distance_in_direction(x, y, current_dir, width, height);
-            
+
             // CRITICAL: If we're within 2 cells in our CURRENT direction, we MUST turn!
             let mut emergency_direction: Option<Direction> = None;
             if dist_in_current_dir <= 2 {
                 // We're heading straight into a wall! Find ANY safe direction that's not toward the wall
-                
+
                 // Try perpendicular directions first (less drastic than reversing)
                 let perpendicular_dirs = Self::get_perpendicular_directions(current_dir);
-                
+
                 for perp_dir in perpendicular_dirs {
                     let (px, py) = Self::next_pos(x, y, perp_dir);
-                    if Self::is_valid_position(px, py, width, height) 
+                    if Self::is_valid_position(px, py, width, height)
                         && !body.contains(px, py)
                         && !self.is_blocked_by_opponent(px, py) {
                         emergency_direction = Some(perp_dir);
                         break;
                     }
                 }
-                
+
                 // If perpendicular doesn't work, try opposite direction
                 if emergency_direction.is_none() {
                     let (ox, oy) = Self::next_pos(x, y, opposite);
@@ -144,7 +144,7 @@ impl<S: Sdk> Snake<S> {
                         emergency_direction = Some(opposite);
                     }
                 }
-                
+
                 // If emergency direction found, execute immediately
                 if let Some(emergency_dir) = emergency_direction {
                     current_direction = Some(emergency_dir);
@@ -173,7 +173,7 @@ impl<S: Sdk> Snake<S> {
             let mut best_direction: Option<Direction> = None;
             let mut best_score = i32::MIN;
             let current_dir_for_scoring = current_direction.unwrap_or(Direction::North);
-            
+
             // Track opponent head position for aggressive chasing
             let mut opponent_head: Option<(u32, u32)> = None;
 
@@ -182,7 +182,7 @@ impl<S: Sdk> Snake<S> {
                 if Some(dir) == dangerous_direction {
                     continue;  // Never choose the dangerous direction!
                 }
-                
+
                 let (nx, ny) = Self::next_pos(x, y, dir);
 
                 // Check bounds FIRST
@@ -221,13 +221,10 @@ impl<S: Sdk> Snake<S> {
                 if score > best_score {
                     best_score = score;
                     best_direction = Some(dir);
-                } else if score == best_score {
-                    // Randomized tie-breaking
-                    if self.sdk.rand(0, 2) == 1 {
-                        best_direction = Some(dir);
-                    }
                 }
             }
+
+
 
             // If no valid move found, we're trapped - try ANY valid direction
             let final_direction = if let Some(dir) = best_direction {
@@ -242,7 +239,7 @@ impl<S: Sdk> Snake<S> {
                         continue;
                     }
                     let (tx, ty) = Self::next_pos(x, y, try_dir);
-                    if Self::is_valid_position(tx, ty, width, height) 
+                    if Self::is_valid_position(tx, ty, width, height)
                         && !body.contains(tx, ty)
                         && !self.is_blocked_by_opponent(tx, ty) {
                         current_direction = Some(try_dir);
@@ -360,7 +357,7 @@ impl<S: Sdk> Snake<S> {
     /// Simple food scanning - scan nearby area for food
     fn scan_food_nearby(&self, head_x: u32, head_y: u32, radius: u32, body: &BodyCache) -> Option<(u32, u32)> {
         let (width, height) = self.sdk.get_arena_size();
-        
+
         for dist in 0..=radius {
             let min_x = if head_x >= dist { head_x - dist } else { 0 };
             let max_x = head_x + dist;
@@ -380,7 +377,7 @@ impl<S: Sdk> Snake<S> {
                 }
             }
         }
-        
+
         None
     }
 
@@ -418,7 +415,7 @@ impl<S: Sdk> Snake<S> {
             let next_dist = Self::manhattan_distance(nx, ny, *fx, *fy);
             let improvement = current_dist as i32 - next_dist as i32;
             score += improvement * 60;
-            
+
             // Bonus for being close to food
             if next_dist <= 3 {
                 score += 120;
@@ -426,8 +423,6 @@ impl<S: Sdk> Snake<S> {
                 score += 60;
             }
         }
-
-
 
         // Look ahead 1 step (use body cache to skip observe)
         let (nnx, nny) = Self::next_pos(nx, ny, dir);
