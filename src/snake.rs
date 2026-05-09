@@ -455,6 +455,26 @@ impl<S: Sdk> Snake<S> {
             } else if next_dist <= 5 {
                 score += 60;
             }
+
+            // EXPERIMENT 80: Food Baiting Strategy
+            // Penalize "dangerous food" - food that might trap whoever eats it
+            let food_is_dangerous = self.is_dangerous_food(*fx, *fy, width, height, body);
+            
+            if food_is_dangerous {
+                // Reduce food attraction - we don't want this food
+                // But don't eliminate it completely (might need it eventually)
+                score -= 80;
+                
+                // If opponent is close to this dangerous food, bonus for positioning
+                // to benefit if they take the bait
+                if let Some((op_x, op_y)) = _opponent_head {
+                    let dist_op_to_food = Self::manhattan_distance(*fx, *fy, *op_x, *op_y);
+                    if dist_op_to_food <= 5 {
+                        // Opponent is close to dangerous food - bonus for waiting nearby
+                        score += 30;
+                    }
+                }
+            }
         }
 
         // Look ahead 1 step (use body cache to skip observe)
@@ -521,5 +541,31 @@ impl<S: Sdk> Snake<S> {
         let dx = if x1 > x2 { x1 - x2 } else { x2 - x1 };
         let dy = if y1 > y2 { y1 - y2 } else { y2 - y1 };
         dx + dy
+    }
+
+    /// Check if food is in a dangerous position (might trap whoever eats it)
+    fn is_dangerous_food(&self, fx: u32, fy: u32, width: u32, height: u32, body: &BodyCache) -> bool {
+        // Danger 1: Food within 2 cells of wall
+        let dist_left = fx as i32;
+        let dist_right = width as i32 - 1 - fx as i32;
+        let dist_top = fy as i32;
+        let dist_bottom = height as i32 - 1 - fy as i32;
+        let min_wall_dist = dist_left.min(dist_right).min(dist_top).min(dist_bottom);
+        
+        if min_wall_dist <= 2 {
+            // Food is close to wall - check if it's in a tight spot
+            let open_neighbors = self.count_open_neighbors(fx, fy, width, height, body);
+            if open_neighbors <= 2 {
+                return true;  // Food is trapped
+            }
+        }
+        
+        // Danger 2: Food in narrow corridor
+        let open_neighbors = self.count_open_neighbors(fx, fy, width, height, body);
+        if open_neighbors <= 2 {
+            return true;  // Tight space
+        }
+        
+        false
     }
 }
