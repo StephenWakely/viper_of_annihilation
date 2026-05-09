@@ -79,6 +79,65 @@ impl BodyCache {
 }
 
 /// Main snake game logic
+/// Game phase for adaptive strategy
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum GamePhase {
+    Early,   // 0-100 ticks: aggressive growth
+    Mid,     // 101-300 ticks: balanced control
+    Late,    // 301+ ticks: survival first
+}
+
+impl GamePhase {
+    fn from_tick_count(ticks: u32) -> Self {
+        match ticks {
+            0..=100 => GamePhase::Early,
+            101..=300 => GamePhase::Mid,
+            _ => GamePhase::Late,
+        }
+    }
+
+    fn wall_weight(&self) -> i32 {
+        match self {
+            GamePhase::Early => 30,
+            GamePhase::Mid => 50,
+            GamePhase::Late => 70,
+        }
+    }
+
+    fn food_weight(&self) -> i32 {
+        match self {
+            GamePhase::Early => 100,
+            GamePhase::Mid => 60,
+            GamePhase::Late => 40,
+        }
+    }
+
+    #[allow(dead_code)]
+    fn space_weight(&self) -> i32 {
+        match self {
+            GamePhase::Early => 50,
+            GamePhase::Mid => 100,
+            GamePhase::Late => 150,
+        }
+    }
+
+    fn close_food_bonus(&self) -> i32 {
+        match self {
+            GamePhase::Early => 150,
+            GamePhase::Mid => 120,
+            GamePhase::Late => 80,
+        }
+    }
+
+    fn trapped_penalty(&self) -> i32 {
+        match self {
+            GamePhase::Early => -150,
+            GamePhase::Mid => -200,
+            GamePhase::Late => -300,
+        }
+    }
+}
+
 pub struct Snake<S: Sdk> {
     sdk: S,
 }
@@ -92,6 +151,7 @@ impl<S: Sdk> Snake<S> {
         let (width, height) = self.sdk.get_arena_size();
         let mut current_direction: Option<Direction> = None;
         let mut body = BodyCache::new();
+        let mut tick_count: u32 = 0;
 
         loop {
             let (x, y) = self.sdk.get_current_pos();
@@ -212,9 +272,12 @@ impl<S: Sdk> Snake<S> {
                     _ => {}
                 }
 
+                // Get current game phase
+                let phase = GamePhase::from_tick_count(tick_count);
+
                 // Score this move
                 let score = self.score_move(
-                    nx, ny, x, y, dir, current_dir, &food_pos, &opponent_head, width, height, &body
+                    nx, ny, x, y, dir, current_dir, &food_pos, &opponent_head, width, height, &body, phase
                 );
 
                 // Track best valid move
@@ -282,6 +345,9 @@ impl<S: Sdk> Snake<S> {
             // Update body cache AFTER move (with new length)
             let new_length = self.sdk.get_length();
             body.advance(new_head, new_length);
+
+            // Increment tick counter
+            tick_count += 1;
 
             self.sdk.sleep_remaining_tick();
         }
@@ -388,6 +454,7 @@ impl<S: Sdk> Snake<S> {
         _opponent_head: &Option<(u32, u32)>,
         width: u32, height: u32,
         body: &BodyCache,
+        phase: GamePhase,
     ) -> i32 {
         // CRITICAL: Early return for out-of-bounds positions to prevent overflow
         if !Self::is_valid_position(nx, ny, width, height) {
@@ -396,13 +463,13 @@ impl<S: Sdk> Snake<S> {
 
         let mut score = 0i32;
 
-        // Wall distance - important for survival
+        // Wall distance - weight varies by phase
         let dist_left = nx as i32;
         let dist_right = width as i32 - 1 - nx as i32;
         let dist_top = ny as i32;
         let dist_bottom = height as i32 - 1 - ny as i32;
         let min_wall_dist = dist_left.min(dist_right).min(dist_top).min(dist_bottom);
-        score += min_wall_dist * 50;
+        score += min_wall_dist * phase.wall_weight();
 
         // Prefer continuing straight
         if dir == current_dir {
@@ -414,13 +481,13 @@ impl<S: Sdk> Snake<S> {
             let current_dist = Self::manhattan_distance(x, y, *fx, *fy);
             let next_dist = Self::manhattan_distance(nx, ny, *fx, *fy);
             let improvement = current_dist as i32 - next_dist as i32;
-            score += improvement * 60;
+            score += improvement * phase.food_weight();
 
-            // Bonus for being close to food
+            // Bonus for being close to food - varies by phase
             if next_dist <= 3 {
-                score += 120;
+                score += phase.close_food_bonus();
             } else if next_dist <= 5 {
-                score += 60;
+                score += phase.close_food_bonus() / 2;
             }
         }
 
@@ -453,7 +520,7 @@ impl<S: Sdk> Snake<S> {
         } else if open_neighbors >= 2 {
             score += 50;
         } else if open_neighbors <= 1 {
-            score -= 200;  // Heavy penalty for getting trapped
+            score += phase.trapped_penalty();  // Phase-dependent penalty for getting trapped
         }
 
         score
