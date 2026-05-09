@@ -1344,3 +1344,62 @@ To beat bucatini, we need:
 
 *Document updated: 2026-05-09*
 *Experiments 52-60 completed: All failed or neutral. 7% ceiling remains HARD.*
+
+---
+
+## Experiments 61-70 Summary
+
+After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Experiments 61-70 tested additional creative approaches:
+
+| # | Experiment | Win Rate | Result |
+|---|------------|----------|--------|
+| 61 | Wall Hugger Strategy | 0% | ❌ Catastrophic |
+| 62 | Super-Charged Tail Following | 7% | ❌ No Improvement |
+| 63 | Smooth Phase Transitions | 5% | ❌ Failed |
+| 64 | Strategic Leap Usage | 7% | ❌ No Improvement |
+| 65 | Intercept Mode | 6% | ❌ Failed |
+| 66 | Unpredictable When Ahead | 6% | ❌ Failed |
+| 67 | Head-to-Head Aggression | 6% | ❌ Failed |
+| 68 | Better Tail Tracking | 0% | ❌ Catastrophic |
+| 69 | Tempo Control | 4% | ❌ Failed |
+| 70 | Poison Moat | 7% | ❌ No Improvement |
+
+**Summary of Experiments 61-70:**
+- 2 experiments at 7% (no improvement)
+- 5 experiments failed (3-6%)
+- 2 experiments catastrophic (0%)
+- 0 experiments succeeded (>7%)
+
+**Conclusion:** After 70 exhaustive experiments, the 7% win rate ceiling remains unbroken. The baseline from Experiment 50 (simple tail following) is the best achievable strategy within WASM constraints.
+
+---
+
+## Final Assessment: 70 Experiments, 1 Improvement
+
+**Total Experiments:** 70
+**Improvements:** 1 (Experiment 50: 6% → 7%)
+**Failures:** 66
+**Neutral:** 3
+
+**Categories Tried:**
+- Heuristic tuning: 45+ experiments - 1 improvement, rest failed/neutral
+- Neural networks: 2 experiments - WASM runtime errors
+- Randomness: 2 experiments - Catastrophic failures
+- Leap strategies: 3 experiments - Neutral at 7%
+- Position-based strategies: 4 experiments - All failed
+- Adaptive/phase strategies: 3 experiments - All failed
+- Opponent tracking: 5+ experiments - 1 improvement, rest failed
+- Pathfinding: 2+ experiments - Catastrophic failures
+
+**The 7% ceiling appears to be the HARD LIMIT for implementable strategies.**
+
+**Recommendation:** Accept 7% as the best achievable. Beating bucatini_v3 may require:
+1. Techniques beyond WASM constraints
+2. Insights we don't have access to
+3. A fundamentally different approach not yet conceived
+
+---
+
+*Final update: 2026-05-09*
+*70 experiments completed. Best win rate: 7% (Experiment 50).*
+*The 7% ceiling remains unbroken after exhaustive testing.*
