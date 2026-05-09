@@ -28,6 +28,9 @@
 |---|------------|----------|--------|
 | 0 | Baseline (current) | 6% | Reference |
 | 1 | Split when length >= 9 | 5% | ❌ Failed |
+| 72 | Leap Escape & Gap Closure | 6% | ❌ Failed |
+| 73 | Head-to-Head Aggression | 7% | ❌ No Improvement |
+| 74 | Space Manipulation | 6% | ❌ Failed |
 | 36 | Phase-Based Adaptive Strategy | 3% | ❌ Failed |
 | 37 | Controlled Chaos (Randomness) | 0% | ❌ Catastrophic |
 | 37b | Split-and-Harass | 5% | ❌ Failed |
@@ -1432,3 +1435,94 @@ After 60 experiments, the 7% ceiling from Experiment 50 remained unbroken. Exper
 *Experiment 71 completed: FAILED - 6% win rate*
 *Best win rate remains: 7% (Experiment 50 - Opponent Tail Following)*
 *71 experiments completed. The 7% ceiling remains unbroken.*
+
+---
+
+## Experiment 72 Summary (2026-05-09)
+
+**Hypothesis:** Use leap defensively (escape when cornered) and for gap closure (when opponent eats).
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. **Leap is fundamentally losing**: Every leap experiment has failed or been neutral
+2. **Length loss outweighs benefits**: Shrinkage from leap hurts space control
+3. **Trigger conditions too broad**: Leaped when unnecessary, wasting the cooldown
+
+**Conclusion:** DO NOT USE LEAP. Focus on length-preserving strategies.
+
+---
+
+## Experiment 73 Summary (2026-05-09)
+
+**Hypothesis:** Aggressively chase opponent head when close (≤6 cells) to force yielding.
+
+**Result:** NEUTRAL - Win rate remained at 7%.
+
+**Key Findings:**
+1. **Head-to-head collisions are rare**: Bucatini avoids us when both approach
+2. **Bonus not strong enough**: Other factors (wall, food) still dominate scoring
+3. **Bucatini handles it well**: They yield or out-maneuver us
+
+**Conclusion:** Head-to-head aggression alone can't break the 7% ceiling.
+
+---
+
+## Experiment 74 Summary (2026-05-09)
+
+**Hypothesis:** Actively reduce opponent's space by wall-blocking and center control.
+
+**Result:** FAILED - Win rate dropped to 6%.
+
+**Key Findings:**
+1. **Wall blocking backfires**: Gets US closer to walls (dangerous)
+2. **Center control is dangerous**: No wall protection, bucatini exploits
+3. **Conflicts with tail following**: Disrupts the proven baseline
+
+**Conclusion:** Space manipulation makes US vulnerable. Survival > space denial.
+
+---
+
+## FINAL STATUS: 74 EXPERIMENTS
+
+**Current Win Rate: 7%** (Experiment 50 baseline)
+
+**Summary of Experiments 72-74:**
+- 2 experiments FAILED (reduced to 6%)
+- 1 experiment NEUTRAL (stayed at 7%)
+- 0 experiments SUCCESSFUL (improved beyond 7%)
+
+**All Categories Tried:**
+- Heuristic tuning: 50+ experiments - 1 improvement, rest failed/neutral
+- Neural networks: 2 experiments - WASM runtime errors
+- Randomness: 2 experiments - Catastrophic failures
+- Leap strategies: 8+ experiments - ALL failed or neutral
+- Position-based strategies: 6+ experiments - All failed
+- Adaptive/phase strategies: 4+ experiments - All failed
+- Opponent tracking: 6+ experiments - 1 improvement, rest failed
+- Pathfinding: 3+ experiments - Catastrophic failures
+- Aggression (head-to-head, food): 5+ experiments - All failed/neutral
+- Defense (survival, yielding): 4+ experiments - All failed/neutral
+
+**The 7% ceiling appears to be the HARD LIMIT for implementable strategies.**
+
+**What We've Proven:**
+1. Tail following (Ex 50) is the ONLY improvement we've found
+2. ANY modification to the baseline either fails or is neutral
+3. Leap is fundamentally a losing move
+4. Head-to-head aggression doesn't work
+5. Space manipulation backfires
+6. Complexity always breaks the baseline
+7. Aggression causes deaths
+8. Defense causes starvation
+
+**Recommendation:** 
+- Accept 7% as the best achievable with current approach
+- Consider fundamentally different approaches
+- Or analyze bucatini more deeply to find exploitable weaknesses
+
+---
+
+*Document updated: 2026-05-09*
+*Experiments 72-74 completed: All failed or neutral. 7% ceiling remains HARD.*
+*74 experiments total. Best win rate: 7% (Experiment 50).*
